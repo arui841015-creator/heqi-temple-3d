@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和气小院 · 线上修行小院</title>
+<style>
+  :root{
+    --wood:#2b1d12; --wood2:#3a2817; --red:#5a2318; --red2:#7a301f;
+    --gold:#c9a25e; --gold-dim:#8a6f42; --ink:#e8dcc6; --ink-dim:#b9a888;
+    --paper:#f3ead8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--wood); color:var(--ink);
+    font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+    line-height:1.9; overflow-x:hidden;
+  }
+  .bg-texture{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(201,162,94,.10), transparent 60%),
+      radial-gradient(ellipse at 50% 110%, rgba(122,48,31,.22), transparent 55%),
+      repeating-linear-gradient(0deg, transparent 0 47px, rgba(201,162,94,.03) 47px 48px);
+  }
+  .candle-glow{
+    position:fixed; width:520px; height:520px; border-radius:50%; pointer-events:none; z-index:0;
+    background:radial-gradient(circle, rgba(255,180,90,.10), transparent 65%);
+    filter:blur(30px); animation:glow 4.5s ease-in-out infinite alternate;
+  }
+  .glow-l{left:-140px; top:38%}
+  .glow-r{right:-140px; top:32%; animation-delay:2.2s}
+  @keyframes glow{from{opacity:.55}to{opacity:1}}
+
+  header.topbar{
+    position:fixed; top:0; left:0; right:0; z-index:10;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 36px; backdrop-filter:blur(6px);
+    background:linear-gradient(180deg, rgba(26,17,10,.9), rgba(26,17,10,.55));
+    border-bottom:1px solid rgba(201,162,94,.18);
+  }
+  .brand{font-size:19px; letter-spacing:6px; color:var(--gold)}
+  .brand small{display:block; font-size:10px; letter-spacing:4px; color:var(--ink-dim)}
+  .topbar nav a{
+    color:var(--ink-dim); text-decoration:none; font-size:14px; letter-spacing:3px; margin-left:26px;
+    transition:color .3s;
+  }
+  .topbar nav a:hover{color:var(--gold)}
+
+  main{position:relative; z-index:1}
+  section{max-width:1080px; margin:0 auto; padding:110px 28px}
+
+  .hero{min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding-top:140px}
+  .hero .ornament{color:var(--gold-dim); letter-spacing:12px; font-size:14px; margin-bottom:34px}
+  .hero h1{
+    font-size:clamp(30px, 6.6vw, 72px); font-weight:600;
+    letter-spacing:clamp(2px, 0.7vw, 10px);
+    color:var(--paper); text-shadow:0 0 40px rgba(201,162,94,.28);
+    text-wrap:balance;
+  }
+  .hero h1 .ph{white-space:nowrap}
+  .hero h1 span{color:var(--gold)}
+  .hero .subtitle{
+    margin-top:26px; font-size:clamp(16px,2.4vw,22px); letter-spacing:10px; color:var(--ink-dim);
+  }
+  .hero .divider{
+    width:220px; height:14px; margin:44px auto 40px; opacity:.8;
+  }
+  .hero p.intro{max-width:640px; color:var(--ink-dim); font-size:16.5px}
+  .cta{
+    margin-top:56px; display:inline-block; text-decoration:none;
+    padding:17px 66px; font-size:18px; letter-spacing:8px; color:var(--paper);
+    border:1px solid var(--gold); border-radius:2px; position:relative;
+    background:linear-gradient(180deg, rgba(122,48,31,.55), rgba(90,35,24,.55));
+    transition:all .35s;
+  }
+  .cta:hover{
+    background:linear-gradient(180deg, rgba(153,66,42,.75), rgba(110,45,30,.75));
+    box-shadow:0 0 34px rgba(201,162,94,.30); transform:translateY(-2px);
+  }
+  .cta small{display:block; font-size:11px; letter-spacing:4px; color:var(--gold); margin-top:2px}
+  .scroll-hint{margin-top:70px; color:var(--gold-dim); font-size:12px; letter-spacing:5px; animation:float 2.6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+  h2.sec-title{
+    text-align:center; font-size:clamp(26px,3.6vw,36px); letter-spacing:10px; color:var(--paper); font-weight:500;
+  }
+  h2.sec-title em{font-style:normal; color:var(--gold)}
+  .sec-sub{text-align:center; color:var(--ink-dim); margin-top:14px; letter-spacing:4px; font-size:14px}
+
+  .features{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:26px; margin-top:70px}
+  .feature{
+    border:1px solid rgba(201,162,94,.22); border-radius:4px; padding:44px 28px; text-align:center;
+    background:linear-gradient(180deg, rgba(58,40,23,.5), rgba(43,29,18,.35));
+    transition:transform .35s, border-color .35s, box-shadow .35s;
+  }
+  .feature:hover{transform:translateY(-6px); border-color:var(--gold); box-shadow:0 14px 40px rgba(0,0,0,.4)}
+  .feature .icon{width:58px; height:58px; margin:0 auto 22px; display:block}
+  .feature h3{font-size:19px; letter-spacing:5px; color:var(--gold); font-weight:500}
+  .feature p{margin-top:14px; font-size:14.5px; color:var(--ink-dim)}
+
+  .passage{background:linear-gradient(180deg, transparent, rgba(58,40,23,.45) 30%, rgba(58,40,23,.45) 70%, transparent)}
+  .passage .lines{max-width:620px; margin:60px auto 0; text-align:center; font-size:17px; color:var(--ink)}
+  .passage .lines p{margin-bottom:26px}
+  .passage .lines .highlight{color:var(--gold)}
+
+  .stats{display:flex; justify-content:center; gap:clamp(30px,7vw,90px); margin-top:70px; flex-wrap:wrap}
+  .stat{text-align:center}
+  .stat b{display:block; font-size:clamp(30px,4.5vw,46px); color:var(--gold); font-weight:600; letter-spacing:2px}
+  .stat span{font-size:13px; letter-spacing:4px; color:var(--ink-dim)}
+  .stats-note{text-align:center; margin-top:18px; font-size:12px; color:#7d6b50; letter-spacing:2px}
+
+  footer{
+    text-align:center; padding:90px 24px 60px; position:relative;
+  }
+  footer .slogan{
+    font-size:clamp(20px,3.2vw,30px); letter-spacing:12px; color:var(--paper);
+  }
+  footer .slogan span{color:var(--gold)}
+  footer .fine{margin-top:30px; font-size:12px; letter-spacing:3px; color:#6f5f47}
+  .seal{
+    width:56px; height:56px; margin:34px auto 0; border:2px solid var(--red2); border-radius:6px;
+    display:flex; align-items:center; justify-content:center; color:#d98b6a;
+    font-size:15px; letter-spacing:0; line-height:1.15; font-weight:700;
+    writing-mode:vertical-rl; transform:rotate(-3deg); opacity:.85;
+  }
+
+  .gate{
+    position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center;
+    background:rgba(20,13,8,.86); backdrop-filter:blur(8px);
+  }
+  .gate.show{display:flex}
+  .gate-card{
+    width:min(420px, 90vw); padding:46px 40px; text-align:center;
+    border:1px solid rgba(201,162,94,.4); border-radius:4px;
+    background:linear-gradient(180deg, #33220f, #241708);
+  }
+  .gate-card h3{letter-spacing:8px; color:var(--gold); font-weight:500; font-size:20px}
+  .gate-card p{font-size:13.5px; color:var(--ink-dim); margin:16px 0 26px}
+  .gate-card input{
+    width:100%; padding:13px 16px; font-size:16px; letter-spacing:3px; text-align:center;
+    background:rgba(20,13,8,.7); border:1px solid rgba(201,162,94,.35); border-radius:2px;
+    color:var(--paper); outline:none; font-family:inherit;
+  }
+  .gate-card input:focus{border-color:var(--gold)}
+  .gate-card input + input{margin-top:10px}
+  .gate-card .gate-hint{margin:12px 0 0; font-size:11.5px; color:var(--gold-dim); letter-spacing:.8px}
+  .gate-card .gate-err{min-height:20px; margin-top:10px; font-size:12.5px; color:#d98b6a}
+  .gate-card button{
+    margin-top:14px; width:100%; padding:13px; font-size:16px; letter-spacing:8px;
+    background:var(--red2); border:none; border-radius:2px; color:var(--paper);
+    cursor:pointer; font-family:inherit; transition:background .3s;
+  }
+  .gate-card button:hover{background:var(--red)}
+  .gate-card button:disabled{opacity:.55; cursor:wait}
+  .gate-card .cancel{margin-top:16px; display:inline-block; font-size:12.5px; color:#7d6b50; cursor:pointer; letter-spacing:3px}
+
+  @media (max-width:640px){
+    section{padding:80px 20px}
+    .hero h1{font-size:25px; letter-spacing:2px}
+    .topbar{padding:12px 18px}
+    .topbar nav a{margin-left:14px; font-size:12.5px}
+  }
+
+  /* ---- 关于作者 ---- */
+  .maker-card{display:flex; gap:22px; align-items:flex-start; max-width:740px; margin:44px auto 0; padding:28px 26px;
+    border:1px solid rgba(201,162,94,.22); border-radius:4px;
+    background:linear-gradient(180deg, rgba(58,40,23,.5), rgba(43,29,18,.35))}
+  .maker-avatar{flex:none; width:64px; height:64px; display:grid; place-items:center; border:1px solid var(--gold);
+    border-radius:50%; color:var(--gold); font:24px "STSong","SimSun",serif; background:rgba(90,35,24,.35)}
+  .maker-name{font-size:19px; letter-spacing:4px; color:var(--gold)}
+  .maker-role{margin-top:7px; color:var(--gold-dim); font-size:11.5px; letter-spacing:2.4px}
+  .maker-desc{margin:13px 0 17px; color:var(--ink-dim); font-size:13.5px; line-height:1.95; letter-spacing:.6px}
+  .maker-links{display:flex; gap:10px; flex-wrap:wrap}
+  .maker-links a, .maker-links button{display:inline-flex; align-items:center; gap:7px; padding:8px 15px;
+    border:1px solid rgba(201,162,94,.4); color:var(--ink); background:rgba(43,29,18,.5);
+    font:12.5px "Microsoft YaHei"; letter-spacing:1.2px; text-decoration:none; cursor:pointer;
+    transition:background .25s, border-color .25s, color .25s}
+  .maker-links a:hover, .maker-links button:hover{background:rgba(122,48,31,.55); border-color:var(--gold); color:#fff4dc}
+  .maker-links svg{width:13px; height:13px; flex:none; opacity:.8}
+  .maker-tip{margin-top:14px; color:var(--gold-dim); font-size:11px; letter-spacing:1.4px}
+  /* ---- 留言 / 建议 ---- */
+  .leave{margin-top:22px; padding-top:20px; border-top:1px solid rgba(201,162,94,.18); text-align:left}
+  .leave-h{color:var(--gold); font-size:13px; letter-spacing:4px}
+  .leave-sub{margin:10px 0 14px; color:var(--ink-dim); font-size:12px; line-height:1.85; letter-spacing:.4px}
+  .leave-row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .leave-row label{display:block}
+  .leave-row label span{display:block; margin-bottom:6px; font-size:11px; color:var(--gold-dim); letter-spacing:1.2px}
+  .leave input, .leave textarea{width:100%; padding:9px 11px; background:rgba(20,13,8,.6);
+    border:1px solid rgba(201,162,94,.28); border-radius:2px; color:var(--paper);
+    font:13px "Microsoft YaHei"; outline:none; transition:border-color .2s}
+  .leave textarea{margin-top:11px; min-height:96px; resize:vertical; line-height:1.85}
+  .leave input:focus, .leave textarea:focus{border-color:var(--gold)}
+  .leave input::placeholder, .leave textarea::placeholder{color:#6f604a}
+  .leave-foot{display:flex; align-items:center; gap:12px; margin-top:12px; flex-wrap:wrap}
+  .leave-foot button{padding:9px 22px; border:1px solid rgba(201,162,94,.5); border-radius:2px;
+    background:var(--red2); color:var(--paper); font:12.5px "Microsoft YaHei"; letter-spacing:3px;
+    cursor:pointer; transition:background .25s}
+  .leave-foot button:hover{background:var(--red)}
+  .leave-foot button:disabled{opacity:.55; cursor:wait}
+  .leave-msg{font-size:11.5px; letter-spacing:.8px; color:var(--gold-dim)}
+  .leave-msg.err{color:#d98b6a}
+  .leave-msg.ok{color:#9ec48f}
+  .leave-tip{margin-top:10px; color:var(--gold-dim); font-size:10.5px; letter-spacing:.7px; line-height:1.8}
+  .lv-hp{position:absolute !important; left:-9999px !important; width:1px; height:1px; opacity:0}
+  @media(max-width:560px){
+    .leave-row{grid-template-columns:1fr}
+    .leave-foot button{width:100%}
+  }
+  @media(max-width:560px){
+    .maker-card{flex-direction:column; align-items:center; text-align:center; padding:24px 18px; gap:16px}
+    .maker-links{justify-content:center}
+  }
+</style>
+</head>
+<body>
+<div class="bg-texture"></div>
+<div class="candle-glow glow-l"></div>
+<div class="candle-glow glow-r"></div>
+
+<header class="topbar">
+  <div class="brand">和气小院<small>HEQI COURTYARD</small></div>
+  <nav>
+    <a href="#features">修行动作</a>
+    <a href="#passage">小院说</a>
+    <a href="#" id="nav-enter">进入道场</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="ornament">— 线 上 道 场 · 静 心 共 修 —</div>
+    <h1><span class="ph">和气小院</span> <span>·</span> <span class="ph">线上修行小院</span></h1>
+    <div class="subtitle">不用远行，于此安住，静心歇心</div>
+    <svg class="divider" viewBox="0 0 220 14" fill="none">
+      <line x1="0" y1="7" x2="92" y2="7" stroke="#8a6f42" stroke-width="1"/>
+      <circle cx="110" cy="7" r="5" stroke="#c9a25e" stroke-width="1" fill="none"/>
+      <circle cx="110" cy="7" r="1.6" fill="#c9a25e"/>
+      <line x1="128" y1="7" x2="220" y2="7" stroke="#8a6f42" stroke-width="1"/>
+    </svg>
+    <p class="intro">一座线上的静心小院，打开网页即可抵达。化身简素的小院访客，静坐、合掌、调息，在安静的空间里放下纷扰。</p>
+    <p class="intro" style="margin-top:12px">同院之人相伴静坐，不言不语，互不打扰，只留给自己一段清净时光。</p>
+    <a href="#" class="cta" id="hero-enter">
+      进入道场
+      <small>ENTER THE COURTYARD</small>
+    </a>
+    <div class="scroll-hint">▽ 向下了解更多 ▽</div>
+  </section>
+
+  <section id="features">
+    <h2 class="sec-title">修行<em>四事</em></h2>
+    <p class="sec-sub">点按按钮，即可合掌静心 · 静坐于此，与众人同守一份安宁</p>
+    <div class="features">
+      <div class="feature">
+        <svg class="icon" viewBox="0 0 64 64" fill="none" stroke="#c9a25e" stroke-width="1.6">
+          <circle cx="32" cy="18" r="8"/><path d="M20 56c0-10 5-16 12-16s12 6 12 16"/>
+          <path d="M14 34c4-4 8-4 12 0M50 34c-4-4-8-4-12 0"/>
+        </svg>
+        <h3>静坐调息</h3>
+        <p>落座之后，随呼吸起伏，一呼一吸之间，慢慢安顿身心。</p>
+      </div>
+      <div class="feature">
+        <svg class="icon" viewBox="0 0 64 64" fill="none" stroke="#c9a25e" stroke-width="1.6">
+          <path d="M32 56c-8-6-14-13-14-21 0-6 5-11 14-11s14 5 14 11c0 8-6 15-14 21z"/>
+          <path d="M32 24v22M24 34c2-3 5-5 8-5s6 2 8 5"/>
+        </svg>
+        <h3>叩拜静心</h3>
+        <p>向殿中尊前一拜，放下骄慢与执念，心中一事，拜后即轻。</p>
+      </div>
+      <div class="feature">
+        <svg class="icon" viewBox="0 0 64 64" fill="none" stroke="#c9a25e" stroke-width="1.6">
+          <path d="M14 44h36c0-12-8-22-18-22S14 32 14 44z"/><circle cx="32" cy="16" r="2.5"/>
+          <path d="M22 44v6M42 44v6M18 50h28"/>
+        </svg>
+        <h3>轻敲木鱼</h3>
+        <p>一声木鱼，一念归一。笃、笃、笃，节奏里杂念自散。</p>
+      </div>
+      <div class="feature">
+        <svg class="icon" viewBox="0 0 64 64" fill="none" stroke="#c9a25e" stroke-width="1.6">
+          <circle cx="20" cy="22" r="5"/><circle cx="30" cy="16" r="5"/><circle cx="41" cy="20" r="5"/>
+          <circle cx="45" cy="31" r="5"/><circle cx="41" cy="43" r="5"/><circle cx="30" cy="48" r="5"/>
+          <circle cx="20" cy="41" r="5"/><circle cx="18" cy="31" r="5"/>
+        </svg>
+        <h3>捻珠收心</h3>
+        <p>点按屏幕，捻动一珠。珠走一圈，心回一处，收摄散乱。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="passage" id="passage">
+    <h2 class="sec-title">小院<em>说</em></h2>
+    <div class="lines">
+      <p>不必奔赴远山古寺，不必准备香烛。</p>
+      <p>在这里，只有一方和气小院，<br>接纳<span class="highlight">疲惫、浮躁、需要片刻放空</span>的你。</p>
+      <p>大家同在一处，安静相伴，<br>没有闲聊，没有喧嚣，<span class="highlight">向内安顿自己的心</span>。</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stat-cultivators">—</b><span>到访同修</span></div>
+      <div class="stat"><b id="stat-sessions">—</b><span>静坐场次</span></div>
+      <div class="stat"><b id="stat-minutes">—</b><span>累计静心(分)</span></div>
+    </div>
+    <p class="stats-note" id="stats-note">正在询问小院……</p>
+  </section>
+
+
+  <section class="maker" id="maker">
+    <h2 class="sec-title">关于<em>作者</em></h2>
+    <div class="maker-card">
+      <div class="maker-avatar">探</div>
+      <div>
+        <div class="maker-name">AI李探长</div>
+        <div class="maker-role">AI 行业 UP 主 · 把 AI 做成能上手的东西</div>
+        <p class="maker-desc">这座小院从一行念头到此刻你眼前的殿宇，都是边学边试做出来的。想看更多能跑起来的 AI 应用，欢迎加我微信聊聊。</p>
+        <div class="maker-links">
+          <button type="button" data-copy="litanzhang01" data-label="微信号已复制">
+            微信 litanzhang01
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+          </button>
+        </div>
+        <div class="maker-tip">点微信可直接复制，加我时请附一句「小院」</div>
+
+        <div class="leave">
+          <div class="leave-h">留 言 · 提 建 议</div>
+          <p class="leave-sub">小院哪里不顺手、想加什么功能、或者只是想说句话 —— 都写在这里，作者会看到。</p>
+          <div class="leave-row">
+            <label><span>称呼（选填）</span><input id="lvName" maxlength="24" placeholder="怎么称呼你"></label>
+            <label><span>联系方式</span><input id="lvContact" maxlength="64" placeholder="微信 / 邮箱，方便作者回复你"></label>
+          </div>
+          <textarea id="lvText" maxlength="600" rows="4" placeholder="想说的写在这里…"></textarea>
+          <input id="lvWeb" class="lv-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="leave-foot">
+            <button type="button" id="lvSend">发 送 留 言</button>
+            <span class="leave-msg" id="lvMsg"></span>
+          </div>
+          <div class="leave-tip">留下联系方式，作者才好回复你；留言会直接汇总到作者后台。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="slogan">尘世喧嚣，小院和气；<span>一念清净，即是修行</span></div>
+    <div class="seal">和气</div>
+    <div class="fine">和气小院 · 线上道场 —— 静坐 / 叩拜 / 木鱼 / 捻珠</div>
+  </footer>
+</main>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h3>入 院</h3>
+    <p>留个法号，便可入院。<br>同院之人只见法号，不言不语，互不打扰。</p>
+    <input id="gate-name" maxlength="12" placeholder="请输入法号（如：清和）" autocomplete="off">
+    <div class="gate-err" id="gate-err"></div>
+    <button id="gate-go">入 院 静 修</button>
+    <span class="cancel" id="gate-cancel">先不进了，回到小院</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var gate = document.getElementById('gate');
+  var nameInput = document.getElementById('gate-name');
+  var errEl = document.getElementById('gate-err');
+  var goBtn = document.getElementById('gate-go');
+
+  function openGate(){
+    gate.classList.add('show');
+    try{
+      var saved = localStorage.getItem('heqi.dharmaName');
+      if(saved) nameInput.value = saved;
+    }catch(e){}
+    setTimeout(function(){ nameInput.focus(); }, 60);
+  }
+  document.getElementById('hero-enter').addEventListener('click', function(e){ e.preventDefault(); openGate(); });
+  document.getElementById('nav-enter').addEventListener('click', function(e){ e.preventDefault(); openGate(); });
+  document.getElementById('gate-cancel').addEventListener('click', function(){ gate.classList.remove('show'); });
+  gate.addEventListener('click', function(e){ if(e.target === gate) gate.classList.remove('show'); });
+  nameInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); goBtn.click(); } });
+
+  goBtn.addEventListener('click', function(){
+    var name = (nameInput.value || '').trim();
+    if(!name){ errEl.textContent = '请先取一个法号，再入院。'; nameInput.focus(); return; }
+
+    errEl.textContent = '';
+    goBtn.disabled = true;
+    goBtn.textContent = '推 门 入 院 …';
+
+    function stop(msg){
+      errEl.textContent = msg;
+      goBtn.disabled = false;
+      goBtn.textContent = '入 院 静 修';
+    }
+
+    fetch('/api/enter', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name })
+    }).then(function(r){
+      return r.json().then(function(j){ return { ok: r.ok, j: j }; });
+    }).then(function(o){
+      if(!o.ok || !o.j || !o.j.data || !o.j.data.cultivator_id){
+        throw new Error((o.j && o.j.message) || '入院未成，请稍后再试。');
+      }
+      try{
+        localStorage.setItem('heqi.dharmaName', name);
+        localStorage.setItem('heqi.cultivatorId', String(o.j.data.cultivator_id));
+      }catch(e){}
+      /* 法号带进殿，进去直接落座 */
+      var q = new URLSearchParams(location.search);
+      q.set('name', name);
+      location.href = 'taoist-temple-courtyard.html?' + q.toString();
+    }).catch(function(err){
+      stop((err && err.message) ? err.message : '入院未成，请检查网络后再试。');
+    });
+  });
+
+  function fmt(n){
+    if(n >= 10000) return (n/10000).toFixed(1).replace(/\.0$/,'') + ' 万';
+    return String(n);
+  }
+  fetch('/api/stats', {credentials:'same-origin', headers:{'Accept':'application/json'}}).then(function(r){
+    if(!r.ok) throw 0; return r.json();
+  }).then(function(j){
+    var d = j && j.data || {};
+    document.getElementById('stat-cultivators').textContent = fmt(d.cultivators || 0);
+    document.getElementById('stat-sessions').textContent = fmt(d.sessions || 0);
+    document.getElementById('stat-minutes').textContent = fmt(d.minutes || 0);
+    document.getElementById('stats-note').textContent = '以上为小院真实的共修记录，一同增长的还有大家安静下来的时间。';
+  }).catch(function(){
+    document.getElementById('stats-note').textContent = '小院的功德簿暂时翻不开，稍后再来看看。';
+  });
+})();
+</script>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var v = btn.getAttribute('data-copy');
+      var old = btn.innerHTML;
+      function done(){
+        btn.innerHTML = btn.getAttribute('data-label') || '已复制';
+        setTimeout(function(){ btn.innerHTML = old; }, 1600);
+      }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = v; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); done(); }catch(e){}
+        document.body.removeChild(ta);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(v).then(done).catch(fallback);
+      }else fallback();
+    });
+  });
+})();
+</script>
+
+<script>
+/* 作者留言：提交到 /api/message，后台汇总 */
+(function(){
+  var nameEl = document.getElementById('lvName');
+  var contactEl = document.getElementById('lvContact');
+  var textEl = document.getElementById('lvText');
+  var hpEl = document.getElementById('lvWeb');
+  var msgEl = document.getElementById('lvMsg');
+  var btn = document.getElementById('lvSend');
+  if(!btn) return;
+
+  try{
+    var n = localStorage.getItem('heqi.lvName'), c = localStorage.getItem('heqi.lvContact');
+    if(n) nameEl.value = n;
+    if(c) contactEl.value = c;
+  }catch(e){}
+
+  function say(text, kind){
+    msgEl.textContent = text || '';
+    msgEl.className = 'leave-msg' + (kind ? ' ' + kind : '');
+  }
+
+  btn.addEventListener('click', function(){
+    var content = (textEl.value || '').trim();
+    var contact = (contactEl.value || '').trim();
+    if(content.length < 2){ say('写两句再发吧。', 'err'); textEl.focus(); return; }
+    if(!contact){ say('建议留个微信或邮箱，作者才好回复你。', 'err'); contactEl.focus(); return; }
+
+    btn.disabled = true;
+    say('正 在 送 出 …');
+    fetch('/api/message', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: (nameEl.value || '').trim(),
+        contact: contact,
+        content: content,
+        from: 'home',
+        website: hpEl ? hpEl.value : ''
+      })
+    }).then(function(r){
+      return r.json().then(function(j){ return { ok: r.ok, j: j }; });
+    }).then(function(res){
+      if(!res.ok || !res.j || res.j.code !== 'OK'){
+        say((res.j && res.j.message) || '没送出去，稍后再试。', 'err');
+        btn.disabled = false;
+        return;
+      }
+      say('留言已送到，谢谢你。', 'ok');
+      textEl.value = '';
+      try{
+        localStorage.setItem('heqi.lvName', (nameEl.value || '').trim());
+        localStorage.setItem('heqi.lvContact', contact);
+      }catch(e){}
+      setTimeout(function(){ say(''); }, 5000);
+      btn.disabled = false;
+    }).catch(function(){
+      say('网络不太顺，稍后再试。', 'err');
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

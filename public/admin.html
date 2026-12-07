@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>邀请码管理 · 和气小院</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23315550'/%3E%3Cpath d='M10 46h44M16 46V28h32v18M9 28L32 11l23 17' fill='none' stroke='%23f1d58e' stroke-width='5'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#e9e4d0;--gold:#d5b56d;--bg:#0d1512;--card:#16211b;--line:#d5b56d33;--dim:#8f9c8a;--hot:#e2a97a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+body{background-image:radial-gradient(90% 60% at 50% 0%,#1d2c26 0%,#0d1512 62%)}
+a{color:var(--gold)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 64px}
+h1{margin:0;font:400 22px "STSong","SimSun",serif;letter-spacing:5px;color:#f4e6bd}
+h1 small{display:block;margin-top:7px;font:11px "Microsoft YaHei";letter-spacing:2px;color:var(--dim)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head .who{font-size:11.5px;color:var(--dim);letter-spacing:1px}
+.btn{border:1px solid var(--line);background:#1d2c24;color:#e6d6a8;padding:9px 14px;font:12.5px "Microsoft YaHei";letter-spacing:1px;cursor:pointer;transition:background .18s,color .18s}
+.btn:hover{background:#a26f36;color:#fffbe6}
+.btn.ghost{background:transparent;color:var(--dim)}
+.btn.ghost:hover{background:#22332a;color:#e6d6a8}
+.btn.primary{background:#a26f36;color:#fffbe6;border-color:#e6cc93}
+.btn.primary:hover{background:#b8803f}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.danger:hover{background:#7c2f2f;color:#ffdede}
+.card{background:var(--card);border:1px solid var(--line);padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 14px;font:400 15px "STSong","SimSun",serif;letter-spacing:3px;color:#f0dfb0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);padding:14px 16px}
+.kpi b{display:block;font:400 26px "STSong","SimSun",serif;color:#f4d98f;letter-spacing:1px}
+.kpi span{display:block;margin-top:6px;font-size:11px;color:var(--dim);letter-spacing:1.2px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.field label{display:block;margin-bottom:5px;font-size:11px;color:var(--dim);letter-spacing:1px}
+input,select{width:100%;padding:10px 11px;background:#0f1a15;border:1px solid var(--line);color:#f2e8cc;font:13px "Microsoft YaHei";outline:none}
+input:focus,select:focus{border-color:#e6cc93}
+input.code{letter-spacing:2px;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #ffffff0f;white-space:nowrap}
+th{color:var(--dim);font-weight:400;font-size:11px;letter-spacing:1.2px}
+tbody tr:hover{background:#ffffff06}
+td.code{font-family:ui-monospace,Consolas,monospace;font-size:14px;letter-spacing:2px;color:#f6e7bf}
+.pill{display:inline-block;padding:2px 8px;border:1px solid var(--line);font-size:10.5px;letter-spacing:.6px;color:#c9d3bd}
+.pill.on{color:#9ad6ac;border-color:#9ad6ac55}
+.pill.off{color:#c88;border-color:#c8888855}
+.pill.used{color:var(--hot);border-color:#e2a97a55}
+.bar{height:6px;background:#ffffff0f;position:relative;min-width:60px}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8a6a33,#e6cc93)}
+.muted{color:var(--dim)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .btn{padding:5px 9px;font-size:11.5px}
+.empty{padding:26px;text-align:center;color:var(--dim);font-size:12.5px;letter-spacing:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ch{display:grid;grid-template-columns:80px 1fr 46px;gap:10px;align-items:center;font-size:12px;margin-bottom:9px}
+.ch .bar{min-width:0}
+/* ---- 访问统计 ---- */
+.vsec{font-size:11px;letter-spacing:2px;color:var(--dim);margin:0 0 9px}
+.vstat{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:14px;font-size:11.5px;color:var(--dim);letter-spacing:.8px}
+.vstat b{color:#f4d98f;font-weight:400;font-size:18px;margin-left:7px}
+.vrow{display:grid;grid-template-columns:80px 1fr 104px;gap:10px;align-items:center;font-size:12px;margin-bottom:7px}
+.vrow .bar{min-width:0}
+.vrow .muted{white-space:nowrap;text-align:right}
+.vsel{width:auto;max-width:86px;display:inline-block;vertical-align:middle;
+  background:#1b2a22;color:#dfe7d8;border:1px solid #2f4438;border-radius:4px;padding:2px 6px;font-size:12px}
+.vh{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:76px;margin-bottom:6px}
+.vh i{display:block;background:linear-gradient(#c9a86a,#8a6b33);min-height:2px;border-radius:1px}
+.vhx{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font-size:9px;color:var(--dim);text-align:center}
+/* ---- 访客留言 ---- */
+.mstat{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;font-size:11.5px;color:var(--dim);letter-spacing:.8px}
+.mstat b{color:#f4d98f;font-weight:400;font-size:15px;margin-left:6px}
+.mchk{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);cursor:pointer;letter-spacing:.6px}
+.mchk input{width:auto;accent-color:#a26f36}
+.msgs{display:flex;flex-direction:column;gap:10px}
+.msg-item{border:1px solid #ffffff14;background:#13201a;padding:12px 14px}
+.msg-item.done{opacity:.6}
+.msg-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:12.5px}
+.msg-top b{color:#f0dfb0;font-weight:400;letter-spacing:1px}
+.msg-body{margin:9px 0 10px;color:#dfe6d5;font-size:12.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.msg-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+.msg-contact{color:#e6cc93;letter-spacing:.5px;word-break:break-all;max-width:100%}
+.msg-foot .acts{margin-left:auto}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:#16211bf2;border:1px solid var(--line);color:#f6e7bf;padding:10px 18px;font-size:12.5px;letter-spacing:1px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.login{max-width:380px;margin:14vh auto 0;background:var(--card);border:1px solid var(--line);padding:30px 26px}
+.login h1{font-size:19px;letter-spacing:4px;text-align:center}
+.login p{margin:12px 0 18px;color:var(--dim);font-size:11.5px;line-height:1.9;text-align:center;letter-spacing:.5px}
+.login .btn{width:100%;margin-top:12px;padding:11px}
+.err{min-height:16px;margin-top:10px;color:#eda1a1;font-size:11.5px;text-align:center;letter-spacing:.5px}
+@media(max-width:720px){
+  .wrap{padding:18px 12px 48px}
+  h1{font-size:18px;letter-spacing:3px}
+  .card{padding:14px}
+  .grid2{grid-template-columns:1fr}
+  table{font-size:12px}
+  th:nth-child(5),td:nth-child(5){display:none}
+  th,td{padding:9px 5px}
+  .kpi b{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="login" class="login">
+    <h1>邀请码管理</h1>
+    <p>和气小院 · 线上道场<br>请输入管理口令，查看与发放邀请码。</p>
+    <input id="pw" type="password" placeholder="管理口令" autocomplete="current-password">
+    <button class="btn primary" id="loginBtn">进 入</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="head">
+      <div>
+        <h1>邀请码管理<small>和气小院 · 线上道场</small></h1>
+      </div>
+      <div class="who">
+        <span id="whoami"></span>
+        <button class="btn ghost" id="logoutBtn" style="margin-left:10px">退出</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card">
+      <h2>访问统计
+        <small style="margin-left:10px;font-weight:400">近
+          <select id="visitDays" class="vsel">
+            <option value="7">7</option>
+            <option value="14" selected>14</option>
+            <option value="30">30</option>
+          </select>
+          天
+        </small>
+      </h2>
+      <div class="mstat" id="visitStats"></div>
+      <div class="grid2" style="margin-top:4px">
+        <div>
+          <div class="vsec">按天入殿</div>
+          <div id="visitDay"></div>
+        </div>
+        <div>
+          <div class="vsec">时段分布（UTC，+8 为北京时间）</div>
+          <div id="visitHour"></div>
+        </div>
+      </div>
+      <div class="vsec" style="margin-top:16px">最近入殿</div>
+      <div id="visitList"></div>
+    </div>
+
+    <div class="card">
+      <h2>发新码</h2>
+      <div class="form">
+        <div class="field"><label>数量</label>
+          <select id="fCount"><option>1</option><option>3</option><option>5</option><option>10</option><option>20</option></select>
+        </div>
+        <div class="field"><label>备注（谁、给谁）</label>
+          <input id="fNote" maxlength="80" placeholder="如：给老同学">
+        </div>
+        <div class="field"><label>渠道 / 来源</label>
+          <input id="fChannel" maxlength="40" list="chList" placeholder="如：B站">
+          <datalist id="chList">
+            <option value="B站"></option><option value="小红书"></option><option value="微信"></option>
+            <option value="朋友圈"></option><option value="群聊"></option><option value="线下"></option>
+          </datalist>
+        </div>
+        <div class="field"><label>使用上限（0 = 不限）</label>
+          <input id="fMax" type="number" min="0" max="9999" value="0">
+        </div>
+        <div class="field"><label>&nbsp;</label>
+          <button class="btn primary" id="createBtn">生成邀请码</button>
+        </div>
+      </div>
+      <div class="muted" id="createHint" style="margin-top:10px;font-size:11px;letter-spacing:.6px">
+        一个码可供多位同修共用；想一人一码就填上限 1。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>邀请码列表</h2>
+      <div id="listBox"><div class="empty">载入中…</div></div>
+    </div>
+
+    <div class="card">
+      <h2>访客留言</h2>
+      <div class="mstat" id="msgStats"></div>
+      <div class="acts" style="margin-bottom:14px">
+        <button class="btn ghost" id="msgRefresh">刷新</button>
+        <button class="btn ghost" id="msgExport">导出 CSV</button>
+        <label class="mchk"><input type="checkbox" id="msgOnlyNew"> 只看未处理</label>
+      </div>
+      <div id="msgBox"><div class="empty">载入中…</div></div>
+    </div>
+
+    <div class="card">
+      <h2>香案许愿簿</h2>
+      <div class="mstat" id="wishStats"></div>
+      <div class="acts" style="margin-bottom:14px">
+        <button class="btn ghost" id="wishRefresh">刷新</button>
+        <button class="btn ghost" id="wishExport">导出 CSV</button>
+      </div>
+      <div id="wishBox"><div class="empty">载入中…</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>来源分布</h2>
+        <div id="chBox"><div class="empty">暂无数据</div></div>
+      </div>
+      <div class="card">
+        <h2>最近使用</h2>
+        <div id="recentBox"><div class="empty">暂无数据</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var TOKEN = '';
+  var $ = function(s){ return document.querySelector(s); };
+  var state = { invites: [], stats: null, room: null, msgList: [], msgStats: {} };
+
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove('show'); }, 2000);
+  }
+
+  function fmtTime(s){
+    if(!s) return '—';
+    var d = new Date(String(s).replace(' ','T') + 'Z');
+    if(isNaN(d.getTime())) return s;
+    var p = function(n){ return n < 10 ? '0' + n : '' + n; };
+    return (d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  async function api(path, body, method){
+    var opt = { method: method || 'GET', headers: { 'x-admin-token': TOKEN } };
+    if(body){ opt.headers['content-type'] = 'application/json'; opt.body = JSON.stringify(body); opt.method = 'POST'; }
+    var r = await fetch(path, opt);
+    var j = null;
+    try { j = await r.json(); } catch(e){}
+    if(!r.ok || !j || j.code !== 'OK') throw new Error((j && j.message) || ('HTTP ' + r.status));
+    return j.data;
+  }
+
+  /* ---------- 登录 ---------- */
+  async function tryLogin(token, quiet){
+    TOKEN = token;
+    try{
+      var d = await api('/api/admin/ping');
+      localStorage.setItem('heqi.adminToken', token);
+      $('#login').hidden = true;
+      $('#app').hidden = false;
+      $('#whoami').textContent = d.defaultToken ? '默认口令 · 建议改 ADMIN_TOKEN' : '管理口令 · 已设置';
+      await refresh();
+      return true;
+    }catch(e){
+      TOKEN = '';
+      if(!quiet) $('#loginErr').textContent = e.message || '口令不对';
+      localStorage.removeItem('heqi.adminToken');
+      return false;
+    }
+  }
+
+  $('#loginBtn').addEventListener('click', async function(){
+    var v = ($('#pw').value || '').trim();
+    if(!v){ $('#loginErr').textContent = '请先输入口令'; return; }
+    $('#loginErr').textContent = '';
+    this.disabled = true; this.textContent = '核 对 中 …';
+    await tryLogin(v, false);
+    this.disabled = false; this.textContent = '进 入';
+  });
+  $('#pw').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('#loginBtn').click(); });
+
+  $('#logoutBtn').addEventListener('click', function(){
+    localStorage.removeItem('heqi.adminToken');
+    TOKEN = '';
+    $('#app').hidden = true;
+    $('#login').hidden = false;
+    $('#pw').value = '';
+  });
+
+  /* ---------- 渲染 ---------- */
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text != null) n.textContent = text;
+    return n;
+  }
+
+  function renderKpis(){
+    var s = state.stats || {}, r = state.room || {};
+    var box = $('#kpis');
+    box.innerHTML = '';
+    var items = [
+      ['邀请码总数', s.invites || 0],
+      ['启用中', s.active || 0],
+      ['使用总次数', s.uses || 0],
+      ['不同访客', s.uniq || 0],
+      ['今日使用', s.today || 0],
+      ['此刻在殿', (r.online || 0) + ' / ' + (r.max || 30)],
+      ['未处理留言', (state.msgStats && state.msgStats.unhandled) || 0],
+    ];
+    items.forEach(function(it){
+      var d = el('div', 'kpi');
+      d.appendChild(el('b', null, String(it[1])));
+      d.appendChild(el('span', null, it[0]));
+      box.appendChild(d);
+    });
+  }
+
+  function renderList(){
+    var box = $('#listBox');
+    box.innerHTML = '';
+    var list = state.invites || [];
+    if(!list.length){ box.appendChild(el('div', 'empty', '还没有邀请码，上面发一个。')); return; }
+
+    var table = el('table');
+    var thead = el('thead');
+    var trh = el('tr');
+    ['邀请码','备注','渠道','用量','最近使用','状态','操作'].forEach(function(t){ trh.appendChild(el('th', null, t)); });
+    thead.appendChild(trh); table.appendChild(thead);
+
+    var tb = el('tbody');
+    list.forEach(function(it){
+      var tr = el('tr');
+      tr.appendChild(el('td', 'code', it.code));
+      tr.appendChild(el('td', null, it.note || '—'));
+      tr.appendChild(el('td', null, it.channel || '—'));
+
+      var used = it.uses || 0, max = it.max_uses || 0;
+      var tdUse = el('td');
+      var wrap = el('div');
+      wrap.style.display = 'flex'; wrap.style.alignItems = 'center'; wrap.style.gap = '8px';
+      var bar = el('div', 'bar');
+      var fill = el('i');
+      fill.style.width = (max > 0 ? Math.min(100, Math.round(used / max * 100)) : (used > 0 ? 100 : 0)) + '%';
+      bar.appendChild(fill);
+      wrap.appendChild(bar);
+      wrap.appendChild(el('span', 'muted', used + (max > 0 ? ' / ' + max : '')));
+      tdUse.appendChild(wrap);
+      tr.appendChild(tdUse);
+
+      tr.appendChild(el('td', 'muted', fmtTime(it.last_used_at)));
+
+      var tdSt = el('td');
+      var exhausted = max > 0 && used >= max;
+      var st = el('span', 'pill ' + (it.disabled ? 'off' : (exhausted ? 'used' : 'on')),
+        it.disabled ? '已停用' : (exhausted ? '已用尽' : '可用'));
+      tdSt.appendChild(st);
+      tr.appendChild(tdSt);
+
+      var tdAct = el('td');
+      var acts = el('div', 'acts');
+
+      var copy = el('button', 'btn', '复制');
+      copy.addEventListener('click', function(){ copyText(it.code); });
+      acts.appendChild(copy);
+
+      var toggle = el('button', 'btn ghost', it.disabled ? '恢复' : '停用');
+      toggle.addEventListener('click', async function(){
+        toggle.disabled = true;
+        try{ await api('/api/admin/invites/update', { code: it.code, disabled: !it.disabled }); await refresh(); }
+        catch(e){ toast(e.message); toggle.disabled = false; }
+      });
+      acts.appendChild(toggle);
+
+      var del = el('button', 'btn ghost danger', '删除');
+      del.addEventListener('click', async function(){
+        if(!confirm('删除邀请码 ' + it.code + '？已用它入殿的记录也会一并清掉。')) return;
+        del.disabled = true;
+        try{ await api('/api/admin/invites/delete', { code: it.code }); toast('已删除 ' + it.code); await refresh(); }
+        catch(e){ toast(e.message); del.disabled = false; }
+      });
+      acts.appendChild(del);
+
+      tdAct.appendChild(acts);
+      tr.appendChild(tdAct);
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    box.appendChild(table);
+  }
+
+  function renderChannels(){
+    var box = $('#chBox');
+    box.innerHTML = '';
+    var arr = (state.stats && state.stats.byChannel) || [];
+    if(!arr.length){ box.appendChild(el('div', 'empty', '还没有使用记录')); return; }
+    var total = arr.reduce(function(a, b){ return a + (b.n || 0); }, 0) || 1;
+    arr.forEach(function(c){
+      var row = el('div', 'ch');
+      row.appendChild(el('div', null, c.channel || '未标注'));
+      var bar = el('div', 'bar');
+      var fill = el('i');
+      fill.style.width = Math.round((c.n || 0) / total * 100) + '%';
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      row.appendChild(el('div', 'muted', String(c.n || 0)));
+      box.appendChild(row);
+    });
+  }
+
+  function renderRecent(){
+    var box = $('#recentBox');
+    box.innerHTML = '';
+    var arr = (state.stats && state.stats.recent) || [];
+    if(!arr.length){ box.appendChild(el('div', 'empty', '还没有人用过邀请码')); return; }
+    var table = el('table');
+    var tb = el('tbody');
+    arr.slice(0, 12).forEach(function(u){
+      var tr = el('tr');
+      tr.appendChild(el('td', 'code', u.code));
+      tr.appendChild(el('td', null, u.name || '—'));
+      tr.appendChild(el('td', 'muted', u.channel || '未标注'));
+      tr.appendChild(el('td', 'muted', fmtTime(u.created_at)));
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    box.appendChild(table);
+  }
+
+  /* ---------- 访问统计 ---------- */
+  var ACT_CN = { enter: '入殿', sit: '打坐', session_end: '结束' };
+
+  function renderVisits(){
+    var d = state.visits || {};
+
+    var st = $('#visitStats');
+    if(st){
+      st.className = 'vstat';
+      st.innerHTML = '';
+      [['入殿次数', d.totalEnters || 0], ['独立法号', d.uniquePeople || 0], ['累计法号', d.totalCultivators || 0]]
+        .forEach(function(it){
+          var box = el('div');
+          box.appendChild(document.createTextNode(it[0]));
+          var b = el('b'); b.textContent = String(it[1]);
+          box.appendChild(b);
+          st.appendChild(box);
+        });
+    }
+
+    var dayBox = $('#visitDay');
+    if(dayBox){
+      dayBox.innerHTML = '';
+      var days = (d.byDay || []).slice();
+      if(!days.length){ dayBox.appendChild(el('div', 'empty', '这段时间没有入殿记录')); }
+      else{
+        var max = Math.max.apply(null, days.map(function(x){ return x.enters || 0; })) || 1;
+        days.forEach(function(x){
+          var row = el('div', 'vrow');
+          row.appendChild(el('div', null, String(x.day).slice(5)));
+          var bar = el('div', 'bar');
+          var fill = el('i');
+          fill.style.width = Math.round((x.enters || 0) / max * 100) + '%';
+          bar.appendChild(fill);
+          row.appendChild(bar);
+          row.appendChild(el('div', 'muted', (x.enters || 0) + '次/' + (x.people || 0) + '人'));
+          dayBox.appendChild(row);
+        });
+      }
+    }
+
+    var hourBox = $('#visitHour');
+    if(hourBox){
+      hourBox.innerHTML = '';
+      var buckets = new Array(12).fill(0);
+      (d.byHour || []).forEach(function(x){
+        var h = Number(x.hour);
+        if(h >= 0 && h < 24) buckets[Math.floor(h / 2)] += x.n;
+      });
+      var hmax = Math.max.apply(null, buckets) || 1;
+      var bars = el('div', 'vh'), xs = el('div', 'vhx');
+      buckets.forEach(function(v, i){
+        var cell = el('div');
+        cell.style.display = 'flex';
+        cell.style.alignItems = 'flex-end';
+        cell.style.height = '100%';
+        var bar = el('i');
+        bar.style.width = '100%';
+        bar.style.height = Math.max(2, Math.round(v / hmax * 100)) + '%';
+        cell.appendChild(bar);
+        bars.appendChild(cell);
+        xs.appendChild(el('div', null, String(i * 2)));
+      });
+      hourBox.appendChild(bars);
+      hourBox.appendChild(xs);
+    }
+
+    var listBox = $('#visitList');
+    if(!listBox) return;
+    listBox.innerHTML = '';
+    var recent = (d.recent || []).slice(0, 40);
+    if(!recent.length){ listBox.appendChild(el('div', 'empty', '暂无记录')); return; }
+    var table = el('table');
+    var thead = el('thead'), trh = el('tr');
+    ['时间', '法号', '动作'].forEach(function(t){ trh.appendChild(el('th', null, t)); });
+    thead.appendChild(trh); table.appendChild(thead);
+    var tb = el('tbody');
+    recent.forEach(function(x){
+      var tr = el('tr');
+      tr.appendChild(el('td', 'muted', fmtTime(x.created_at)));
+      tr.appendChild(el('td', null, x.name || '—'));
+      tr.appendChild(el('td', null, ACT_CN[x.action] || x.action));
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    listBox.appendChild(table);
+  }
+
+  async function refreshVisits(){
+    var sel = $('#visitDays');
+    var days = sel ? (Number(sel.value) || 14) : 14;
+    try{
+      state.visits = await api('/api/admin/visits?days=' + days);
+    }catch(e){
+      state.visits = {};
+    }
+    renderVisits();
+  }
+
+  /* ---------- 访客留言 ---------- */
+  var PAGE_NAME = { home: '首页', temple: '殿内', other: '其他' };
+
+  function renderMessages(){
+    var box = $('#msgBox');
+    if(!box) return;
+    box.innerHTML = '';
+
+    var st = state.msgStats || {};
+    var stBox = $('#msgStats');
+    if(stBox){
+      stBox.innerHTML = '';
+      [['全部记录', st.total || 0], ['未处理', st.unhandled || 0], ['今日新增', st.today || 0]].forEach(function(it){
+        var d = el('div');
+        d.appendChild(document.createTextNode(it[0]));
+        var b = el('b'); b.textContent = String(it[1]);
+        d.appendChild(b);
+        stBox.appendChild(d);
+      });
+    }
+
+    var list = (state.msgList || []).slice();
+    var onlyNew = $('#msgOnlyNew');
+    if(onlyNew && onlyNew.checked) list = list.filter(function(m){ return !m.handled; });
+    if(!list.length){ box.appendChild(el('div', 'empty', '还没有人留言。')); return; }
+
+    var wrap = el('div', 'msgs');
+    list.forEach(function(m){
+      var item = el('div', 'msg-item' + (m.handled ? ' done' : ''));
+
+      var top = el('div', 'msg-top');
+      top.appendChild(el('b', null, m.name || '匿名访客'));
+      top.appendChild(el('span', 'pill ' + (m.handled ? 'off' : 'on'), m.handled ? '已处理' : '未处理'));
+      top.appendChild(el('span', 'muted', fmtTime(m.created_at)));
+      top.appendChild(el('span', 'muted', '· ' + (PAGE_NAME[m.page] || m.page || '其他')));
+      item.appendChild(top);
+
+      item.appendChild(el('div', 'msg-body', m.content));
+
+      var foot = el('div', 'msg-foot');
+      foot.appendChild(el('span', 'muted', '联系方式'));
+      if(m.contact) foot.appendChild(el('span', 'msg-contact', m.contact));
+      else foot.appendChild(el('span', 'muted', '（未留）'));
+
+      var acts = el('div', 'acts');
+      if(m.contact){
+        var cp = el('button', 'btn', '复制联系方式');
+        cp.addEventListener('click', function(){ copyText(m.contact); });
+        acts.appendChild(cp);
+      }
+      var tg = el('button', 'btn ghost', m.handled ? '标为未处理' : '标为已处理');
+      tg.addEventListener('click', async function(){
+        tg.disabled = true;
+        try{ await api('/api/admin/messages/handled', { id: m.id, handled: !m.handled }); await refreshMessages(); }
+        catch(e){ toast(e.message); tg.disabled = false; }
+      });
+      acts.appendChild(tg);
+
+      var del = el('button', 'btn ghost danger', '删除');
+      del.addEventListener('click', async function(){
+        if(!confirm('删除这条留言？删了找不回来。')) return;
+        del.disabled = true;
+        try{ await api('/api/admin/messages/delete', { id: m.id }); toast('已删除'); await refreshMessages(); }
+        catch(e){ toast(e.message); del.disabled = false; }
+      });
+      acts.appendChild(del);
+
+      foot.appendChild(acts);
+      item.appendChild(foot);
+      wrap.appendChild(item);
+    });
+    box.appendChild(wrap);
+  }
+
+  async function refreshMessages(){
+    var d = await api('/api/admin/messages');
+    state.msgList = d.list || [];
+    state.msgStats = d.stats || {};
+    renderMessages();
+    renderKpis();
+  }
+
+  /* ---------- 香案许愿簿 ---------- */
+  function renderWishes(){
+    var box = $('#wishBox');
+    if(!box) return;
+    box.innerHTML = '';
+
+    var st = state.wishStats || {};
+    var stBox = $('#wishStats');
+    if(stBox){
+      stBox.innerHTML = '';
+      [['共收到', st.total || 0], ['今日新增', st.today || 0]].forEach(function(it){
+        var d = el('div');
+        d.appendChild(document.createTextNode(it[0]));
+        var b = el('b'); b.textContent = String(it[1]);
+        d.appendChild(b);
+        stBox.appendChild(d);
+      });
+    }
+
+    var list = state.wishList || [];
+    if(!list.length){ box.appendChild(el('div', 'empty', '还没有人许愿。')); return; }
+
+    var wrap = el('div', 'msgs');
+    list.forEach(function(w){
+      var item = el('div', 'msg-item');
+
+      var top = el('div', 'msg-top');
+      top.appendChild(el('b', null, w.name || '不署名'));
+      top.appendChild(el('span', 'muted', fmtTime(w.created_at)));
+      item.appendChild(top);
+
+      item.appendChild(el('div', 'msg-body', w.content));
+
+      var foot = el('div', 'msg-foot');
+      foot.appendChild(el('span', 'muted', '编号'));
+      foot.appendChild(el('span', 'msg-contact', String(w.uuid || '').slice(0, 8).toUpperCase()));
+
+      var acts = el('div', 'acts');
+      var cp = el('button', 'btn', '复制全文');
+      cp.addEventListener('click', function(){ copyText((w.name ? w.name + '：' : '') + w.content); });
+      acts.appendChild(cp);
+
+      var del = el('button', 'btn ghost danger', '删除');
+      del.addEventListener('click', async function(){
+        if(!confirm('删掉这条愿望？删了找不回来。')) return;
+        del.disabled = true;
+        try{ await api('/api/admin/wishes/delete', { id: w.id }); toast('已删除'); await refreshWishes(); }
+        catch(e){ toast(e.message); del.disabled = false; }
+      });
+      acts.appendChild(del);
+
+      foot.appendChild(acts);
+      item.appendChild(foot);
+      wrap.appendChild(item);
+    });
+    box.appendChild(wrap);
+  }
+
+  async function refreshWishes(){
+    var d = await api('/api/admin/wishes?limit=500');
+    state.wishList = d.list || [];
+    state.wishStats = d.stats || {};
+    renderWishes();
+  }
+
+  async function refresh(){
+    var d = await api('/api/admin/invites');
+    state.invites = d.invites || [];
+    state.stats = d.stats || {};
+    state.room = d.room || {};
+    try{ var m = await api('/api/admin/messages'); state.msgList = m.list || []; state.msgStats = m.stats || {}; }
+    catch(e){ state.msgList = state.msgList || []; state.msgStats = state.msgStats || {}; }
+    try{ var w = await api('/api/admin/wishes?limit=500'); state.wishList = w.list || []; state.wishStats = w.stats || {}; }
+    catch(e){ state.wishList = state.wishList || []; state.wishStats = state.wishStats || {}; }
+    renderKpis(); renderList(); renderChannels(); renderRecent(); renderMessages(); renderWishes();
+    await refreshVisits();
+  }
+
+  /* ---------- 复制 ---------- */
+  function copyText(text){
+    var done = function(){ toast('已复制 ' + text); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    }else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，请手动选中'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------- 新建 ---------- */
+  $('#createBtn').addEventListener('click', async function(){
+    var btn = this;
+    btn.disabled = true; btn.textContent = '生 成 中 …';
+    try{
+      var d = await api('/api/admin/invites', {
+        count: Number($('#fCount').value) || 1,
+        note: $('#fNote').value.trim(),
+        channel: $('#fChannel').value.trim(),
+        maxUses: Number($('#fMax').value) || 0,
+      });
+      var codes = (d && d.created) || [];
+      toast('已生成 ' + codes.length + ' 个：' + codes.join(' '));
+      if(codes.length === 1) copyText(codes[0]);
+      $('#fNote').value = '';
+      await refresh();
+    }catch(e){
+      toast(e.message || '生成失败');
+    }finally{
+      btn.disabled = false; btn.textContent = '生成邀请码';
+    }
+  });
+
+  /* ---------- 留言：刷新 / 导出 / 过滤 ---------- */
+  $('#msgRefresh').addEventListener('click', async function(){
+    var btn = this; btn.disabled = true;
+    try{ await refreshMessages(); toast('已刷新'); }
+    catch(e){ toast(e.message || '刷新失败'); }
+    btn.disabled = false;
+  });
+
+  $('#msgOnlyNew').addEventListener('change', renderMessages);
+
+  var visitDays = $('#visitDays');
+  if(visitDays) visitDays.addEventListener('change', function(){ refreshVisits(); });
+
+  $('#msgExport').addEventListener('click', async function(){
+    var btn = this; btn.disabled = true;
+    try{
+      var r = await fetch('/api/admin/messages/export', { headers: { 'x-admin-token': TOKEN } });
+      if(!r.ok) throw new Error('导出失败 HTTP ' + r.status);
+      var blob = await r.blob();
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'heqi-messages-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+      toast('已导出 CSV');
+    }catch(e){ toast(e.message || '导出失败'); }
+    btn.disabled = false;
+  });
+
+  /* ---------- 许愿簿：刷新 / 导出 ---------- */
+  $('#wishRefresh').addEventListener('click', async function(){
+    var btn = this; btn.disabled = true;
+    try{ await refreshWishes(); toast('已刷新'); }
+    catch(e){ toast(e.message || '刷新失败'); }
+    btn.disabled = false;
+  });
+
+  $('#wishExport').addEventListener('click', async function(){
+    var btn = this; btn.disabled = true;
+    try{
+      var r = await fetch('/api/admin/wishes/export', { headers: { 'x-admin-token': TOKEN } });
+      if(!r.ok) throw new Error('导出失败 HTTP ' + r.status);
+      var blob = await r.blob();
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'heqi-wishes-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+      toast('已导出 CSV');
+    }catch(e){ toast(e.message || '导出失败'); }
+    btn.disabled = false;
+  });
+
+  /* ---------- 启动 ---------- */
+  var saved = localStorage.getItem('heqi.adminToken');
+  if(saved) tryLogin(saved, true);
+})();
+</script>
+</body>
+</html>

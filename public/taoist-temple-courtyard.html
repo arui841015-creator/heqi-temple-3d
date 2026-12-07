@@ -1,0 +1,4226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="modulepreload" href="./vendor/three/three.module.js">
+<link rel="modulepreload" href="./vendor/three/addons/controls/OrbitControls.js">
+<link rel="modulepreload" href="./vendor/three/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="./vendor/three/addons/libs/meshopt_decoder.module.js">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23315550'/%3E%3Cpath d='M10 46h44M16 46V28h32v18M9 28L32 11l23 17' fill='none' stroke='%23f1d58e' stroke-width='5'/%3E%3C/svg%3E">
+<title>和气小院 · 道观（山门 · 院落 · 双偏殿 · 三清殿 · 小道士）</title>
+<style>
+:root{--ink:#f4ecd6;--gold:#d5b56d;--panel:#16211bf0}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#cad8d4;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0}canvas{display:block}
+.top{position:fixed;z-index:3;left:28px;top:24px;text-shadow:0 3px 22px #16211b;pointer-events:none}
+.top h1{margin:0;color:#fffaea;font:400 26px "STSong","SimSun",serif;letter-spacing:6px}
+.top p{margin:9px 0 0;color:#e3e7d3;font-size:11px;letter-spacing:2.4px}
+.panel{position:fixed;right:24px;top:24px;z-index:4;width:262px;padding:16px 16px 13px;background:var(--panel);border:1px solid #d5b56d66;backdrop-filter:blur(12px);box-shadow:0 14px 34px #09120855}
+.panel h2{margin:0 0 9px;color:#f4d98f;font:400 16px "STSong","SimSun",serif;letter-spacing:3px}
+.panel p{margin:0 0 12px;color:#d5dac4;font-size:11.5px;line-height:1.85}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.nav.three{grid-template-columns:1fr 1fr 1fr}
+.nav button{border:1px solid #d5b56d66;background:#22332a;color:#f0dfb0;padding:9px 4px;cursor:pointer;font-size:12px;letter-spacing:1px;transition:background .22s,transform .22s;font-family:inherit}
+.nav button.active,.nav button:hover{background:#a26f36;color:#fffbe6;transform:translateY(-1px)}
+.nav button.wide{grid-column:span 2}
+.sec{margin:13px 0 8px;padding-top:11px;border-top:1px solid #d5b56d33;color:#c9b485;font-size:10px;letter-spacing:3px}
+.secbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;border-top:1px solid #d5b56d33;color:#c9b485;font-family:inherit;font-size:10px;letter-spacing:3px;padding:11px 0 0;margin:13px 0 8px;cursor:pointer;text-align:left}
+.secbtn i{font-style:normal;font-size:9px;letter-spacing:1px;color:#93a289;flex:none}
+.secbtn:hover{color:#f0dfb0}
+.nav.hide{display:none}
+.legend{margin-top:11px;padding-top:10px;border-top:1px solid #d5b56d33;color:#bcc5aa;font-size:10px;line-height:1.9}
+.status{position:fixed;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 18px;background:var(--panel);border:1px solid #d5b56d66;color:#eee4c8;font-size:11px;letter-spacing:2px;white-space:nowrap}
+.tally{position:fixed;left:26px;bottom:22px;z-index:3;color:#c7d1bb;background:#16211ed9;border:1px solid #d5b56d44;padding:7px 11px;font-size:10px;letter-spacing:1px;line-height:1.9}
+.tally b{color:#f0d79a;font-weight:600}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:5;font:400 19px "STSong","SimSun",serif;letter-spacing:4px;color:#fffaea;background:#16211ecc;border:1px solid #d5b56d66;padding:12px 26px;opacity:0;transition:opacity .4s;pointer-events:none}
+.toast.show{opacity:1}
+.tip{position:fixed;left:0;top:0;z-index:4;transform:translate(-50%,-118%);padding:6px 12px;background:#f6e7bf;color:#3a2b16;border-radius:2px;font-size:11.5px;letter-spacing:1.6px;box-shadow:0 6px 18px #00000033;opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap}
+.tip.show{opacity:1;animation:tipPulse 2.4s ease-in-out infinite}
+.tip:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#f6e7bf}
+@keyframes tipPulse{0%,100%{transform:translate(-50%,-118%)}50%{transform:translate(-50%,-124%)}}
+.pract{position:fixed;left:26px;bottom:74px;z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 11px;background:#16211ed9;border:1px solid #d5b56d55;color:#dfe4cd;font-size:10.5px;letter-spacing:1.2px;white-space:nowrap}
+.chip b{color:#f2d79b;font-weight:600}
+.chip i{width:5px;height:5px;border-radius:50%;background:#9ad6ac;box-shadow:0 0 8px #9ad6ac;flex:none}
+.chip.q i{background:#e2a97a;box-shadow:0 0 8px #e2a97a}
+.chip .eq{display:inline-flex;align-items:flex-end;gap:2.5px;height:11px;margin-left:3px}
+.chip .eq span{display:block;width:3px;height:4px;background:#9ad6ac;animation:eqb 1.1s ease-in-out infinite}
+@keyframes eqb{0%,100%{height:3px}50%{height:11px}}
+.nav button.on{background:#8a6a33;color:#fffbe6;border-color:#e6cc93;box-shadow:inset 0 0 0 1px #e6cc9366}
+.room{margin:0 0 10px;color:#c9d3bd;font-size:10.5px;letter-spacing:1.2px}
+.room b{color:#f0d79a;font-weight:600}
+.gate{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:radial-gradient(120% 82% at 50% 26%,#23342ce8,#0b1210f7);backdrop-filter:blur(7px);transition:opacity .55s}
+.gate.hide{opacity:0;pointer-events:none}
+.gcard{width:min(430px,88vw);max-height:88vh;overflow:auto;padding:30px 30px 24px;background:#16211bf5;border:1px solid #d5b56d66;box-shadow:0 30px 90px #000a;text-align:center}
+.gcard h2{margin:0;color:#f4d98f;font:400 22px "STSong","SimSun",serif;letter-spacing:10px}
+.gcard p{margin:12px 0 4px;color:#cfd6c2;font-size:12px;line-height:1.9;letter-spacing:1px}
+.gcard input{width:100%;margin:0 0 11px;padding:12px 14px;background:#0f1a15;border:1px solid #d5b56d55;color:#f8eecf;font:16px "Microsoft YaHei";letter-spacing:3px;text-align:center;outline:none}
+#gform{margin-top:18px}
+.ghint{margin-top:11px;color:#7f8d78;font-size:10.5px;letter-spacing:.5px;line-height:1.75}
+.gcard input:focus{border-color:#e6cc93;box-shadow:0 0 0 3px #d5b56d22}
+.gcard button{width:100%;padding:12px;background:#a26f36;border:1px solid #e6cc93;color:#fffbe6;font:15px "Microsoft YaHei";letter-spacing:6px;cursor:pointer;transition:background .2s}
+.gcard button:hover{background:#b8803f}
+.gcard button:disabled{opacity:.55;cursor:default}
+.gstat{margin-top:14px;color:#a9b79f;font-size:11px;letter-spacing:1px}
+.gstat b{color:#f0d79a;font-weight:600}
+.gnote{margin-top:9px;color:#87957f;font-size:10.5px;line-height:1.85;letter-spacing:.6px}
+.qnum{font:400 32px "STSong","SimSun",serif;color:#f0d79a;letter-spacing:5px;margin:14px 0 6px}
+.dots:after{content:"";animation:dot3 1.6s steps(4,end) infinite}
+@keyframes dot3{0%{content:""}25%{content:"·"}50%{content:"··"}75%{content:"···"}}
+#labels{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:3px 9px;background:#16211ed9;border:1px solid #d5b56d77;color:#f5e7c2;font-size:11px;letter-spacing:1.4px;white-space:nowrap;opacity:0;transition:opacity .25s}
+.lbl.on{opacity:1}
+.loading{position:fixed;z-index:9;inset:0;display:grid;place-items:center;background:#c2d2c6;transition:opacity .75s}
+.loading.done{opacity:0;pointer-events:none}
+.loading div{text-align:center;color:#4e6353;letter-spacing:5px;font:18px "STSong","SimSun",serif}
+.loading small{display:block;margin-top:12px;font:11px "Microsoft YaHei";letter-spacing:1px;color:#6d7f6c}
+.loading .bar{position:relative;width:196px;height:3px;margin:20px auto 0;background:#00000012;overflow:hidden}
+.loading .bar i{position:absolute;inset:0 100% 0 0;background:linear-gradient(90deg,#9fb3a3,#5a7565);transition:right .35s ease-out}
+.loading .pct{display:block;margin-top:9px;font:10px "Microsoft YaHei";letter-spacing:2px;color:#7d8f7e}
+.loading .hint{display:block;margin-top:26px;font:10px "Microsoft YaHei";letter-spacing:1px;color:#8d9c8e;opacity:.85}
+
+/* ---- 功能栏折叠 ---- */
+.pclose{position:absolute;right:11px;top:11px;padding:3px 7px;border:1px solid #d5b56d55;background:#1c2c24;color:#d9c792;font:10.5px "Microsoft YaHei";letter-spacing:.5px;cursor:pointer}
+.pclose:hover{background:#a26f36;color:#fffbe6}
+.panel h2{padding-right:52px}
+.panel{transition:transform .34s cubic-bezier(.3,.85,.3,1),opacity .26s}
+.panel.collapsed{transform:translateX(320px);opacity:0;pointer-events:none}
+.pfab{position:fixed;right:24px;top:24px;z-index:6;width:48px;height:48px;padding:0;border:1px solid #d5b56d66;background:var(--panel);backdrop-filter:blur(10px);color:#f0dfb0;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;gap:1px;opacity:0;pointer-events:none;transition:opacity .26s,transform .26s}
+.pfab small{font-size:8.5px;letter-spacing:1px;color:#cbb884}
+.pfab.show{opacity:1;pointer-events:auto}
+.pfab:hover{transform:translateY(1px)}
+/* ---- 触屏方向盘 ---- */
+.dpad{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;display:none;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:5px;touch-action:none;user-select:none;-webkit-user-select:none}
+body.touch .dpad{display:grid}
+.dpad button{border:1px solid #d5b56d55;background:#16211bd9;color:#e9d9ab;font-size:15px;cursor:pointer;touch-action:none;padding:0;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.dpad button:active,.dpad button.down{background:#a26f36;color:#fffbe6;border-color:#e6cc93}
+.dp-up{grid-area:1/2}.dp-left{grid-area:2/1}.dp-mid{grid-area:2/2}.dp-right{grid-area:2/3}.dp-down{grid-area:3/2}
+.dp-mid{font:13px "STSong","SimSun",serif !important;letter-spacing:1px}
+/* ---- 手机 / 窄屏 ---- */
+@media(max-width:900px){
+  .top{left:13px;top:11px}
+  .top h1{font-size:17px;letter-spacing:2.5px}
+  .top p{display:none}
+  /* 功能栏 → 右侧竖排圆形按钮（串珠），无背板、不遮画面 */
+  .panel{left:auto;right:calc(8px + env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);width:auto;max-width:none;max-height:none;overflow:visible;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .panel.collapsed{transform:translateY(-50%) translateX(calc(100% + 18px));opacity:0}
+  .panel h2,.panel .room,.panel p,.panel .pclose,.panel .legend,.panel .sec{display:none}
+  .panel .nav{display:contents}          /* 两列按钮直接并入竖排 */
+  .panel .nav button,.panel .secbtn{position:relative;overflow:visible;width:50px;height:50px;flex:none;margin:0;padding:0 5px;border-radius:50%;border:1px solid #6b5a33;background:transparent;color:#fdf6e0;font-family:inherit;font-size:10.5px;line-height:1.12;letter-spacing:.5px;text-align:center;word-break:break-all;display:grid;place-items:center;text-shadow:0 1px 2px #000d,0 0 10px #000a;box-shadow:0 0 0 1px #f0dfae66,0 3px 12px #0000004d;transition:transform .18s,background .18s,border-color .18s}
+  /* 珠子之间的连线：只画在缝隙里，不穿字 */
+  .panel .nav button::after,.panel .secbtn::after{content:"";position:absolute;left:50%;top:-9px;width:1.5px;height:10px;background:linear-gradient(180deg,#e8d19a44,#e8d19ad9);transform:translateX(-.75px);box-shadow:0 0 3px #d5b56d66;pointer-events:none;z-index:1}
+  .panel .nav.three button:first-child::after,.panel #navView button:first-child::after{display:none}
+  .panel .nav button.active,.panel .secbtn.active{background:#a26f36c4;border-color:#f6e2ae;color:#fffbe6}
+  .panel .nav button:active,.panel .secbtn:active{background:#a26f36c4;border-color:#f6e2ae;color:#fffbe6;transform:scale(.94)}
+  .panel .secbtn{justify-content:center;border-top:1px solid #6b5a33}
+  .panel .secbtn i{display:none}
+  /* 机位那一排在主列左侧展开，不占主列高度 */
+  .panel #navView{position:absolute;right:calc(100% + 14px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;margin:0}
+  .panel #navView.hide{display:none}
+  .panel #navView button{width:46px;height:46px}
+  .pfab{display:none}
+  .status{display:none}
+  .tally{display:none}
+  .pract{display:none}
+  .toast{font-size:15px;letter-spacing:2.5px;bottom:calc(92px + env(safe-area-inset-bottom));padding:10px 20px}
+  .gcard{width:92vw;padding:24px 20px 20px}
+  .gcard h2{font-size:20px;letter-spacing:7px}
+  .gcard input{padding:13px 12px;margin-bottom:10px}
+  .gcard button{padding:13px}
+  .lbl{font-size:10px;padding:2px 7px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  /* 横屏高度紧张：串珠缩到 36px，9 颗正好一列装下 */
+  .panel{gap:3px}
+  .panel .nav button,.panel .secbtn{width:36px;height:36px;font-size:8.5px;padding:0 3px}
+  .panel .nav button::after,.panel .secbtn::after{top:-4px;height:5px}
+  .panel #navView{gap:3px}
+  .panel #navView button{width:34px;height:34px;font-size:8.5px}
+  .dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
+}
+
+/* ---- 随身（铜钱 / 锦囊） ---- */
+.wallet{position:fixed;left:28px;top:96px;z-index:3;display:flex;align-items:center;gap:11px;padding:6px 12px;background:#16211ed9;border:1px solid #d5b56d44;color:#cfd8c4;font-size:10.5px;letter-spacing:1.4px;pointer-events:none}
+.wallet b{color:#f0d79a;font-weight:600;margin-left:3px}
+.wallet .sp{width:1px;height:10px;background:#d5b56d44}
+/* ---- 就近互动 ---- */
+.iact{position:fixed;left:50%;bottom:76px;transform:translate(-50%,10px);z-index:6;display:flex;align-items:center;gap:9px;padding:10px 20px;background:#a26f36ee;border:1px solid #e6cc93;color:#fffbe6;font-family:inherit;cursor:pointer;box-shadow:0 10px 26px #00000055;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+.iact.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.iact b{font:15px "STSong","SimSun",serif;letter-spacing:3px;font-weight:400}
+.iact i{font-style:normal;font-size:10.5px;letter-spacing:1px;color:#ffe9b8;opacity:.9}
+.iact:active{transform:translate(-50%,1px)}
+/* ---- 道童弹层 ---- */
+.npcbox{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0b1210cc;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s}
+.npcbox.show{opacity:1;pointer-events:auto}
+.npcc{position:relative;width:min(400px,90vw);max-height:86vh;overflow:auto;padding:26px 24px 22px;background:#16211bf7;border:1px solid #d5b56d66;box-shadow:0 30px 80px #000a;text-align:center;transform:translateY(10px) scale(.985);transition:transform .28s}
+.npcbox.show .npcc{transform:none}
+.npcx{position:absolute;right:7px;top:5px;width:28px;height:28px;border:0;background:transparent;color:#b9a97e;font-size:20px;line-height:1;cursor:pointer}
+.npcx:hover{color:#f4d98f}
+.npcface{width:54px;height:54px;margin:0 auto 12px;display:grid;place-items:center;border:1px solid #d5b56d66;border-radius:50%;color:#f4d98f;font:400 22px "STSong","SimSun",serif;background:#1d2c24}
+.npcc h3{margin:0 0 4px;color:#f4d98f;font:400 17px "STSong","SimSun",serif;letter-spacing:4px}
+.npcc p{margin:9px 0 15px;color:#cfd6c2;font-size:12px;line-height:1.9;letter-spacing:.6px}
+.npcbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.npcbtns button{padding:11px 4px;border:1px solid #d5b56d66;background:#22332a;color:#f0dfb0;font-family:inherit;font-size:12.5px;letter-spacing:2px;cursor:pointer}
+.npcbtns button:hover{background:#a26f36;color:#fffbe6}
+.chatlog{margin-top:12px;display:none;flex-direction:column;gap:8px;max-height:32vh;overflow:auto;text-align:left}
+.chatlog.on{display:flex}
+.msg{padding:8px 11px;font-size:12px;line-height:1.8;letter-spacing:.4px;border:1px solid #d5b56d33;background:#1b2822;color:#d8dfcb}
+.msg.me{align-self:flex-end;background:#3a2a1b;color:#f1dfb4}
+.chatreply{margin-top:10px;display:none;flex-wrap:wrap;gap:7px;justify-content:center}
+.chatreply.on{display:flex}
+.chatreply button{padding:6px 11px;border:1px solid #d5b56d44;background:#1d2c24;color:#d9c792;font-family:inherit;font-size:11px;letter-spacing:1px;cursor:pointer}
+.chatreply button:hover{background:#a26f36;color:#fffbe6}
+/* ---- 关于作者（弹层内） ---- */
+.about .maker{display:flex;gap:14px;align-items:flex-start;text-align:left;margin-top:8px}
+.about .av{flex:none;width:52px;height:52px;display:grid;place-items:center;border:1px solid #d5b56d77;color:#f4d98f;font:400 20px "STSong","SimSun",serif;background:#1d2c24}
+.about .nm{color:#f4d98f;font-size:16px;letter-spacing:3px}
+.about .rl{margin-top:5px;color:#c9b485;font-size:10.5px;letter-spacing:1.6px;line-height:1.7}
+.about .ds{margin:10px 0 12px;color:#cfd6c2;font-size:11.5px;line-height:1.9;letter-spacing:.5px}
+.lnks{display:flex;flex-wrap:wrap;gap:8px}
+.lnks a,.lnks button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid #d5b56d55;background:#22332a;color:#f0dfb0;font-family:inherit;font-size:11.5px;letter-spacing:1px;text-decoration:none;cursor:pointer}
+.lnks a:hover,.lnks button:hover{background:#a26f36;color:#fffbe6}
+.lnks svg{width:12px;height:12px;flex:none;opacity:.8}
+.tipx{margin-top:11px;color:#8a9a83;font-size:10px;letter-spacing:1px;text-align:left}
+/* ---- 关于作者：留言 / 建议 ---- */
+.about .lvbox{margin-top:15px;padding-top:14px;border-top:1px solid #d5b56d33;text-align:left}
+.about .lvh{color:#f4d98f;font-size:11.5px;letter-spacing:3px}
+.about .lvs{margin:8px 0 10px;color:#cfd6c2;font-size:11px;line-height:1.8;letter-spacing:.4px}
+.about .lvi{display:block;width:100%;margin-bottom:8px;padding:8px 10px;background:#0f1a15;border:1px solid #d5b56d44;color:#f2e8cc;font-family:inherit;font-size:12px;outline:none;transition:border-color .2s}
+.about .lvi::placeholder{color:#6f7d69}
+.about textarea.lvi{min-height:72px;resize:vertical;line-height:1.75}
+.about .lvi:focus{border-color:#e6cc93}
+.about .lvf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.about .lvf button{padding:8px 20px;border:1px solid #d5b56d66;background:#a26f36;color:#fffbe6;font-family:inherit;font-size:12px;letter-spacing:2px;cursor:pointer}
+.about .lvf button:hover{background:#b8803f}
+.about .lvf button:disabled{opacity:.55;cursor:wait}
+.about .lvmsg{font-size:10.5px;letter-spacing:.8px;color:#8a9a83}
+.about .lvmsg.err{color:#e0a08a}
+.about .lvmsg.ok{color:#9ec48f}
+.about .lvnote{margin-top:8px;color:#8a9a83;font-size:10px;letter-spacing:.7px;line-height:1.7}
+.lv-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+/* ---- 许愿箱 ---- */
+.npcc.wish{width:min(430px,92vw);text-align:left}
+.wishh{margin-bottom:13px;text-align:center}
+.wisht{color:#f4d98f;font:400 20px "STSong","SimSun",serif;letter-spacing:9px}
+.wishs{margin:9px 2px 0;color:#cfd6c2;font-size:11.5px;line-height:1.9;letter-spacing:.4px}
+.npcc.wish .lvi{display:block;width:100%;margin-bottom:9px;padding:9px 11px;background:#0f1a15;border:1px solid #d5b56d44;color:#f2e8cc;font-family:inherit;font-size:13px;outline:none;transition:border-color .2s}
+.npcc.wish .lvi::placeholder{color:#6f7d69}
+.npcc.wish .lvi:focus{border-color:#e6cc93}
+.npcc.wish textarea.lvi{min-height:96px;resize:vertical;line-height:1.8}
+.wishf{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:3px}
+.wishf button{padding:11px 22px;border:1px solid #d5b56d66;background:#a26f36;color:#fffbe6;
+  font-family:inherit;font-size:12.5px;letter-spacing:2px;cursor:pointer;transition:background .2s}
+.wishf button:hover{background:#b8803f}
+.wishf button:disabled{opacity:.55;cursor:wait}
+.wishn{text-align:center;margin-top:11px}
+/* ---- 签筒 ---- */
+.npcc.lot{width:min(460px,92vw);text-align:center}
+.loth{border-bottom:1px solid #d5b56d33;padding-bottom:12px;margin-bottom:14px}
+.lotno{display:flex;align-items:baseline;justify-content:center;gap:12px}
+.lotno b{color:#f4d98f;font:400 18px "STSong","SimSun",serif;letter-spacing:5px}
+.lotno i{font-style:normal;font-size:11.5px;letter-spacing:2px;color:#0f1a15;background:#c9a86a;
+  padding:2px 8px;border-radius:2px}
+.lotno i[data-lv="下下"]{background:#8f5a3c;color:#f7ead0}
+.lotno i[data-lv="上上"]{background:#e0bb74}
+.lott{margin-top:8px;color:#cfd6c2;font:400 16px "STSong","SimSun",serif;letter-spacing:6px}
+.lotpoem{font:400 16px/2.2 "STSong","SimSun",serif;color:#f0e6cd;letter-spacing:4px;margin:2px 0 16px}
+.lotpoem div{white-space:nowrap}
+.lotread{text-align:left;background:#0f1a1566;border-left:2px solid #d5b56d55;padding:10px 13px;margin-bottom:14px}
+.lotread span{display:block;color:#a8905c;font-size:10.5px;letter-spacing:3px;margin-bottom:5px}
+.lotread p{margin:0;color:#c8d0bd;font-size:12px;line-height:1.95;letter-spacing:.4px}
+.lotf{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.lotf button{padding:10px 20px;border:1px solid #d5b56d66;background:#a26f36;color:#fffbe6;
+  font-family:inherit;font-size:12px;letter-spacing:2px;cursor:pointer;transition:background .2s}
+.lotf button:hover{background:#b8803f}
+.lotf button:disabled{opacity:.5;cursor:not-allowed;background:#6b5a3c}
+.lotmsg{font-size:10.5px;letter-spacing:.8px;color:#8a9a83}
+.lotmsg.err{color:#e0a08a}
+.lotn{margin-top:11px;text-align:center;color:#8a9a83;font-size:10px;letter-spacing:.7px;line-height:1.7}
+@media(max-width:900px){
+  .wallet{left:13px;top:42px;font-size:10px;padding:4px 9px;gap:8px}
+  .iact{bottom:calc(96px + env(safe-area-inset-bottom));padding:11px 20px}
+  body.touch .iact{bottom:calc(206px + env(safe-area-inset-bottom))}   /* 让开左下角方向盘 */
+  .iact b{font-size:16px}
+  .npcc{width:92vw;padding:22px 18px 18px}
+  .npcc p{font-size:12px}
+  .npcbtns button{padding:13px 4px;font-size:13px}
+  .chatlog{max-height:26vh}
+  .chatreply button{padding:8px 11px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="loading" id="loading"><div>道观正在显现
+  <div class="bar"><i id="loadBar"></i></div>
+  <span class="pct" id="loadPct">0%</span>
+  <small id="loadStep">山门 · 院落 · 双偏殿 · 三清殿 30 席</small>
+  <span class="hint">首次进入需载入殿宇，之后数秒即开</span>
+</div></div>
+<header class="top"><h1>和气小院 · 道观</h1><p>一门 · 一院 · 钟鼓双偏殿 · 中轴三清殿</p></header>
+<aside class="panel" id="panel">
+  <button class="pclose" id="pClose" aria-label="收起功能栏">收起 ›</button>
+  <h2>道观漫游</h2>
+  <div class="room" id="room">离线 · 单人</div>
+  <p id="desc">小道士跪于三清座前，蒲团三十席铺满殿内。点他一下，他便起身；殿内东侧有铜磬，磬旁立着守院道童，皆可直接点。</p>
+  <div class="nav three">
+    <button data-act="stand">起身</button>
+    <button data-act="bow">参拜</button>
+    <button data-act="kneel">跪拜</button>
+  </div>
+  <div class="nav" style="margin-top:7px">
+    <button data-act="rpg" class="wide">回到漫游 · 跟随小道士</button>
+  </div>
+  <div class="sec">日用功课</div>
+  <div class="nav">
+    <button data-prac="bead">念珠</button>
+    <button data-prac="breath">调息</button>
+    <button data-prac="qing">敲磬</button>
+    <button data-prac="music">听曲</button>
+  </div>
+  <div class="legend" style="margin-top:9px;border-top:0;padding-top:0">F 念珠 · G 调息 · H 敲磬 · J 听曲<br>走近功德箱、香炉、锦囊、道童会出现操作按钮</div>
+  <button type="button" class="secbtn" id="secView" aria-expanded="true" aria-controls="navView">机位导览<i id="secViewTip">收起</i></button>
+  <div class="nav" id="navView">
+    <button data-view="overview">总览</button>
+    <button data-view="gate">山门</button>
+    <button data-view="court">院落</button>
+    <button data-view="hall">正殿</button>
+    <button data-view="inner" class="wide">殿内 · 三清与三十席</button>
+  </div>
+  <div class="legend">山门三开间 · 铜香炉居中 · 左右偏殿（财神殿 / 护法殿）· 三清殿三尊实体神像 · 6×5 共 30 席蒲团 · 两侧二十盏灯 · 香案许愿箱与签筒</div>
+</aside>
+<button class="pfab" id="pFab" aria-label="展开功能栏">☰<small>功能</small></button>
+<div class="pract" id="pract"></div>
+<div class="status" id="status">拖动旋转 · 滚轮缩放 · WASD 行走 · 点小道士起身 · F 念珠 G 调息 H 敲磬 J 听曲</div>
+<div class="tally" id="tally">构件清点中…</div>
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip">点我起身</div>
+<div class="dpad" id="dpad">
+  <button data-key="w" class="dp-up" aria-label="前进">▲</button>
+  <button data-key="a" class="dp-left" aria-label="左移">◀</button>
+  <button id="dpAct" class="dp-mid" aria-label="起身或跪下">起</button>
+  <button data-key="d" class="dp-right" aria-label="右移">▶</button>
+  <button data-key="s" class="dp-down" aria-label="后退">▼</button>
+</div>
+<div id="labels"></div>
+<div class="wallet" id="wallet"><span>铜钱<b id="coinN">10</b></span><span class="sp"></span><span>锦囊<b id="pouchN">0</b></span></div>
+<button class="iact" id="iact"><b id="iactVerb">上香</b><i id="iactObj"></i></button>
+<div class="npcbox" id="npcBox">
+  <div class="npcc">
+    <button class="npcx" id="npcClose" aria-label="关闭">×</button>
+    <div class="npcface">童</div>
+    <h3>道童 · 守院</h3>
+    <p id="npcSay">你来了。院里的事，问我就好。</p>
+    <div class="npcbtns">
+      <button data-npc="about">关于作者</button>
+      <button data-npc="chat">聊一聊</button>
+    </div>
+    <div class="chatlog" id="chatLog"></div>
+    <div class="chatreply" id="chatReply">
+      <button data-q="who">这院子谁建的</button>
+      <button data-q="dao">道家怎么行礼</button>
+      <button data-q="what">院里能做什么</button>
+    </div>
+  </div>
+</div>
+<div class="npcbox" id="aboutBox">
+  <div class="npcc about">
+    <button class="npcx" id="aboutClose" aria-label="关闭">×</button>
+    <div class="maker">
+      <div class="av">探</div>
+      <div>
+        <div class="nm">AI李探长</div>
+        <div class="rl">AI 行业 UP 主 · 把 AI 做成能上手的东西</div>
+        <p class="ds">这座小院从一行念头到此刻你眼前的殿宇，都是边学边试做出来的。想看更多能跑起来的 AI 应用，欢迎加我微信聊聊。</p>
+        <div class="lnks">
+          <button type="button" data-copy="litanzhang01" data-label="微信号已复制">微信 litanzhang01
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+        </div>
+        <div class="tipx">点微信可直接复制，加我时请附一句「小院」</div>
+      </div>
+    </div>
+
+    <div class="lvbox">
+      <div class="lvh">留 言 · 提 建 议</div>
+      <p class="lvs">小院哪里不顺手、想加什么，或者只是想说句话 —— 写在这里，作者会看到。</p>
+      <input class="lvi" id="lvName" maxlength="24" placeholder="称呼（选填）">
+      <input class="lvi" id="lvContact" maxlength="64" placeholder="微信 / 邮箱（方便作者回复你）">
+      <textarea class="lvi" id="lvText" maxlength="600" rows="3" placeholder="想说的写在这里…"></textarea>
+      <input id="lvWeb" class="lv-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="lvf">
+        <button type="button" id="lvSend">发 送 留 言</button>
+        <span class="lvmsg" id="lvMsg"></span>
+      </div>
+      <div class="lvnote">留下联系方式，作者才好回复你；留言会直接汇总到作者后台。</div>
+    </div>
+  </div>
+</div>
+<div class="npcbox" id="wishBox">
+  <div class="npcc wish">
+    <button class="npcx" id="wishClose" aria-label="关闭">×</button>
+    <div class="wishh">
+      <div class="wisht">许 愿</div>
+      <p class="wishs">香案上的许愿箱，只收心愿，不问来处。写下来，投进去，便是交给了这一炉香。</p>
+    </div>
+    <textarea class="lvi wishta" id="wishText" maxlength="300" rows="4" placeholder="写下你的愿望…"></textarea>
+    <input class="lvi" id="wishName" maxlength="24" placeholder="署名（如：云中客）">
+    <input id="wishWeb" class="lv-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="lvf wishf">
+      <button type="button" id="wishSend">保 存 愿 望 · 投 入 宝 箱</button>
+      <span class="lvmsg" id="wishMsg"></span>
+    </div>
+    <div class="lvnote wishn">愿望会记入小院的许愿簿，带一个独有的编号；不想署名也可以留空。</div>
+  </div>
+</div>
+<div class="npcbox" id="lotBox">
+  <div class="npcc lot">
+    <button class="npcx" id="lotClose" aria-label="关闭">×</button>
+    <div class="loth">
+      <div class="lotno"><b id="lotNo">第 一 签</b><i id="lotLevel">中平</i></div>
+      <div class="lott" id="lotTitle">签 题</div>
+    </div>
+    <div class="lotpoem" id="lotPoem"></div>
+    <div class="lotread"><span>解曰</span><p id="lotRead"></p></div>
+    <div class="lotf">
+      <button type="button" id="lotAgain">再 摇 一 签</button>
+      <span class="lotmsg" id="lotMsg"></span>
+    </div>
+    <div class="lotn">一日一签，天亮再摇。签在自省，不在趋避。</div>
+  </div>
+</div>
+<div class="gate hide" id="gate">
+  <div class="gcard">
+    <h2>入 殿</h2>
+    <p id="gdesc">殿内三十席，一人一席。留个法号，便可入殿。</p>
+    <div id="gform">
+      <input id="dharma" maxlength="12" placeholder="法号（如：云中客）" autocomplete="off" spellcheck="false" enterkeyhint="go">
+      <button id="enterBtn">入 殿</button>
+      <div class="ghint" id="ghint">无须邀请码 · 留个法号便可入殿</div>
+    </div>
+    <div class="qnum" id="qnum" style="display:none">—</div>
+    <div class="gstat" id="gstat">此刻在殿 <b>--</b> / 30 人</div>
+    <div class="gnote" id="gnote">同一蒲团只容一人 · 离开后形象留 20 分钟</div>
+  </div>
+</div>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script id="__pre">
+/* 早鸟预取：模型一共十几兆，原先要等 three.js（1.2MB）下完才开始请求，
+   白白空转一两秒。这里在模块执行前就把六个 GLB 全部发出去，与 three.js 抢带宽。
+   顺带用流式读累计字节，给加载页一个真实的进度条。 */
+window.__PRE = {};
+window.__PREP = { got: 0, total: 0, done: 0, ok: false };
+(function () {
+  var B = './assets/actors/';
+  var F = ['daozhang-idle.glb', 'daozhang-kneel.glb', 'daozhang-walk.glb',
+           'statue-left.glb', 'statue-center.glb', 'statue-right.glb',
+           'npc-daotong.glb'];
+  window.__PREP.n = F.length;
+  function concat(parts, len) {
+    var out = new Uint8Array(len), at = 0;
+    for (var i = 0; i < parts.length; i++) { out.set(parts[i], at); at += parts[i].length; }
+    return out;
+  }
+  F.forEach(function (f) {
+    window.__PRE[f] = fetch(B + f, { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error(f + ' ' + r.status);
+      var len = +r.headers.get('content-length') || 0;
+      window.__PREP.total += len;
+      if (!r.body || !r.body.getReader) return r.arrayBuffer();
+      var rd = r.body.getReader(), parts = [], got = 0;
+      return (function pump() {
+        return rd.read().then(function (o) {
+          if (o.done) {
+            window.__PREP.done++;
+            window.__PREP.ok = window.__PREP.done === F.length;
+            return concat(parts, got).buffer;
+          }
+          parts.push(o.value); got += o.value.length; window.__PREP.got += o.value.length;
+          return pump();
+        });
+      })();
+    });
+  });
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const app=document.getElementById('app');
+const loading=document.getElementById('loading');
+const desc=document.getElementById('desc');
+const statusEl=document.getElementById('status');
+const tally=document.getElementById('tally');
+const toastEl=document.getElementById('toast');
+const tipEl=document.getElementById('tip');
+const practEl=document.getElementById('pract');
+
+let toastTimer=0;
+function toast(t){
+  toastEl.textContent=t;toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1600);
+}
+
+/* 就近互动物件登记表：场景搭建时往里塞，主循环里挑最近的显示提示 */
+const IA={list:[],cur:null};
+
+/* ================= 场地尺度 ================= */
+const HALF_X=23.4;          // 院墙内侧半宽
+const FRONT_Z=25.4;         // 前院墙位置（南）
+const BACK_Z=-27.4;         // 后院墙位置（北）
+const GATE_Z=25.0;          // 山门中轴
+const HALL_Z=-15.2;         // 正殿中轴
+const HALL_W=28.0;          // 正殿面阔
+const HALL_D=20.0;          // 正殿进深
+const T=1.10;               // 正殿台基标高
+
+/* ================= 渲染器 / 天空 ================= */
+const scene=new THREE.Scene();
+{
+  const c=document.createElement('canvas');c.width=4;c.height=256;
+  const g=c.getContext('2d');
+  const grad=g.createLinearGradient(0,0,0,256);
+  grad.addColorStop(0,'#93b4c9');grad.addColorStop(.4,'#c3d7dd');
+  grad.addColorStop(.72,'#e2e8da');grad.addColorStop(1,'#eae9d7');
+  g.fillStyle=grad;g.fillRect(0,0,4,256);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  scene.background=tex;
+}
+scene.fog=new THREE.Fog(0xe8ece1,11,86);   // 院内常年有烟霭，远景要淡下去
+
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,340);
+camera.position.set(40,26,52);
+
+// 低配模式：?lq=1（老机器 / 集显 / 无头调试）关抗锯齿与阴影、降采样
+/* 画质档：?hq 强制高、?lq 强制低；不写则按设备自动判断
+   手机 / 触屏小屏 / 内存 ≤4G 一律走低配，免得一进殿就掉帧 */
+const LOWQ=(()=>{
+  const q=new URLSearchParams(location.search);
+  if(q.has('hq'))return false;
+  if(q.has('lq'))return true;
+  const coarse=matchMedia('(pointer:coarse)').matches;
+  const small=Math.min(innerWidth,innerHeight)<700;
+  const mem=navigator.deviceMemory||8;
+  return (coarse&&small)||mem<=4;
+})();
+const renderer=new THREE.WebGLRenderer({antialias:!LOWQ,powerPreference:'high-performance',preserveDrawingBuffer:!LOWQ});
+renderer.setPixelRatio(LOWQ?Math.min(devicePixelRatio,.85):Math.min(devicePixelRatio,1.75));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=LOWQ?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=0.98;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,5,-2);
+controls.enableDamping=true;
+controls.dampingFactor=.06;
+controls.minDistance=1.6;
+controls.maxDistance=120;
+controls.minPolarAngle=.28;
+controls.maxPolarAngle=Math.PI*.494;
+controls.enablePan=false;
+
+/* ================= 材质 ================= */
+const M={
+  grass:new THREE.MeshStandardMaterial({color:0x76886e,roughness:1}),
+  court:new THREE.MeshStandardMaterial({color:0x99998b,roughness:.93}),
+  courtLight:new THREE.MeshStandardMaterial({color:0xb2b19e,roughness:.9}),
+  stone:new THREE.MeshStandardMaterial({color:0xa8aaa1,roughness:.9}),
+  stoneDark:new THREE.MeshStandardMaterial({color:0x646a60,roughness:.96}),
+  plaster:new THREE.MeshStandardMaterial({color:0xc9bfb2,roughness:.9}),
+  plasterWarm:new THREE.MeshStandardMaterial({color:0xd6c9b6,roughness:.88}),
+  plasterShadow:new THREE.MeshStandardMaterial({color:0x9a9084,roughness:.94}),
+  brick:new THREE.MeshStandardMaterial({color:0x8f8379,roughness:.96}),
+  wood:new THREE.MeshStandardMaterial({color:0x74392a,roughness:.7}),
+  woodDark:new THREE.MeshStandardMaterial({color:0x3a231d,roughness:.86}),
+  woodWarm:new THREE.MeshStandardMaterial({color:0x92452c,roughness:.68}),
+  roof:new THREE.MeshStandardMaterial({color:0x41626f,roughness:.9,side:THREE.DoubleSide,emissive:0x132730,emissiveIntensity:.14}),
+  roofHi:new THREE.MeshStandardMaterial({color:0x7d9aa4,roughness:.82,side:THREE.DoubleSide,emissive:0x1b3440,emissiveIntensity:.1}),
+  roofEdge:new THREE.MeshStandardMaterial({color:0x2e4e59,roughness:.94,side:THREE.DoubleSide,emissive:0x102530,emissiveIntensity:.1}),
+  red:new THREE.MeshStandardMaterial({color:0x8f3326,roughness:.78}),
+  redDark:new THREE.MeshStandardMaterial({color:0x552018,roughness:.84}),
+  gold:new THREE.MeshStandardMaterial({color:0xcaa55b,roughness:.3,metalness:.7}),
+  goldMatte:new THREE.MeshStandardMaterial({color:0xb08e4e,roughness:.66,metalness:.22}),
+  goldDim:new THREE.MeshStandardMaterial({color:0x97753f,roughness:.5,metalness:.45}),
+  bronze:new THREE.MeshStandardMaterial({color:0x6f5b3c,roughness:.52,metalness:.62}),
+  statue:new THREE.MeshStandardMaterial({color:0xe3d3ad,roughness:.6}),
+  robe:new THREE.MeshStandardMaterial({color:0x8d6c38,roughness:.85}),
+  robeRed:new THREE.MeshStandardMaterial({color:0x8f3527,roughness:.82}),
+  robeGold:new THREE.MeshStandardMaterial({color:0xcb9c4c,roughness:.52,metalness:.16}),
+  robeGoldHi:new THREE.MeshStandardMaterial({color:0xd9b262,roughness:.48,metalness:.18}),
+  cushion:new THREE.MeshStandardMaterial({color:0x7f2c22,roughness:.88}),
+  window:new THREE.MeshStandardMaterial({color:0x1f2723,roughness:.82}),
+  screen:new THREE.MeshStandardMaterial({color:0x5c3327,roughness:.8}),
+  leaf:new THREE.MeshStandardMaterial({color:0x4b6f50,roughness:.95}),
+  leafLight:new THREE.MeshStandardMaterial({color:0x6f8f63,roughness:.95}),
+  pine:new THREE.MeshStandardMaterial({color:0x3a5742,roughness:.96}),
+  trunk:new THREE.MeshStandardMaterial({color:0x553a27,roughness:.95})
+};
+
+/* 火光柔光贴图：径向渐变，叠加混合，用作火苗外圈的光晕（比实心球像火） */
+const GLOW_TEX=(()=>{
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const g2=c.getContext('2d');
+  const rg=g2.createRadialGradient(32,32,1,32,32,31);
+  rg.addColorStop(0,'rgba(255,232,180,1)');
+  rg.addColorStop(.24,'rgba(255,192,118,.66)');
+  rg.addColorStop(.58,'rgba(255,152,74,.20)');
+  rg.addColorStop(1,'rgba(255,140,60,0)');
+  g2.fillStyle=rg;g2.fillRect(0,0,64,64);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+})();
+function glowSprite(x,y,z,parent,size=0.6,color=0xffffff){
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color,
+    transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+  s.position.set(x,y,z);s.scale.setScalar(size);parent.add(s);return s;
+}
+
+/* ================= 构件工具 ================= */
+let meshes=0;
+function box(w,h,d,m,x,y,z,parent=scene){
+  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+  o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);meshes++;return o;
+}
+function cyl(r1,r2,h,m,x,y,z,parent=scene,n=16){
+  const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);
+  o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);meshes++;return o;
+}
+function sph(r,m,x,y,z,parent=scene,seg=14){
+  const o=new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.max(8,seg-4)),m);
+  o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);meshes++;return o;
+}
+function column(x,z,h,baseY=0,parent=scene,mat=M.wood){
+  cyl(.44,.44,.16,M.stone,x,baseY+.08,z,parent,14);
+  cyl(.27,.31,h,mat,x,baseY+h/2,z,parent,14);
+  cyl(.38,.38,.14,M.gold,x,baseY+h-.07,z,parent,14);
+}
+function bracketSet(x,z,y,parent=scene,w=1.3){
+  box(w,.17,.28,M.woodDark,x,y,z,parent);
+  box(.24,.52,.24,M.wood,x,y+.26,z,parent);
+  box(w*.66,.15,.24,M.woodDark,x,y+.5,z,parent);
+}
+function brickWall(w,h,d,m,x,y,z,parent=scene){
+  const wall=box(w,h,d,m,x,y,z,parent);
+  const rows=Math.max(1,Math.round(h/0.8));
+  const alongX=w>d;
+  for(let i=1;i<rows;i++)box(w+.012,.028,d+.012,M.brick,x,y-h/2+i*h/rows,z,parent);
+  for(let r=0;r<rows;r++){
+    const yy=y-h/2+(r+.5)*h/rows, off=r%2?.9:0;
+    if(alongX){for(let xx=x-w/2+1.4+off;xx<x+w/2-.2;xx+=2.8)box(.026,h/rows-.06,d+.012,M.brick,xx,yy,z,parent);}
+    else{for(let zz=z-d/2+1.4+off;zz<z+d/2-.2;zz+=2.8)box(w+.012,h/rows-.06,.026,M.brick,x,yy,zz,parent);}
+  }
+  return wall;
+}
+function roof(x,z,w,d,eaveY,ridgeH,mat=M.roof,parent=scene){
+  const half=d/2, slope=Math.hypot(half,ridgeH), ang=Math.atan2(ridgeH,half);
+  for(const s of[1,-1]){
+    const slab=box(w,.26,slope,mat,x,eaveY+ridgeH/2,z+s*half/2,parent);
+    slab.rotation.x=s*ang;
+    const n=Math.max(5,Math.round(w/1.15));
+    for(let i=1;i<n;i++){
+      const px=x-w/2+w*i/n;
+      const g=box(.17,.09,slope-.12,M.roofHi,px,eaveY+ridgeH/2+.07,z+s*half/2,parent);
+      g.rotation.x=s*ang;
+    }
+    for(const tt of[.34,.67]){
+      const crs=box(w-.2,.06,.13,M.roofEdge,x,eaveY+ridgeH*tt+.03,z+s*half*(1-tt),parent);
+      crs.rotation.x=s*ang;
+    }
+    box(w+.24,.26,.24,M.roofEdge,x,eaveY-.04,z+s*(half+.02),parent);
+    for(let px=x-w/2+.55;px<x+w/2;px+=1.15)box(.15,.15,.6,M.roofHi,px,eaveY-.22,z+s*(half-.3),parent);
+  }
+  for(const sx of[-1,1]){
+    for(const sz of[1,-1]){
+      const bd=box(.14,.46,slope,M.wood,sx*(w/2-.02),eaveY+ridgeH/2,z+sz*half/2,parent);
+      bd.rotation.x=sz*ang;
+    }
+    box(.16,.5,.34,M.goldDim,sx*(w/2-.02),eaveY+ridgeH-.24,z,parent);
+  }
+  box(w+.5,.32,.78,M.roofEdge,x,eaveY+ridgeH+.05,z,parent);
+  box(w+.72,.18,.94,M.gold,x,eaveY+ridgeH+.25,z,parent);
+  box(w+.92,.24,1.06,M.roofHi,x,eaveY+ridgeH+.4,z,parent);
+  for(const s of[-1,1]){
+    const q=box(.32,.6,.34,M.goldDim,x+s*(w/2+.06),eaveY+ridgeH+.46,z,parent);
+    q.rotation.z=-s*.22;
+  }
+  for(const sx of[-1,1])for(const sz of[-1,1]){
+    const tip=box(.24,.62,.24,M.roofEdge,x+sx*(w/2-.08),eaveY+.12,z+sz*(half-.08),parent);
+    tip.rotation.z=sx*.44;tip.rotation.x=sz*.36;
+    box(.17,.17,.17,M.gold,x+sx*(w/2+.02),eaveY+.46,z+sz*(half+.02),parent);
+  }
+  return eaveY+ridgeH;
+}
+function gableEnd(signX,x,z,spanZ,riseH,baseY,mat=M.plaster,parent=scene){
+  const sh=new THREE.Shape();
+  sh.moveTo(-spanZ/2,0);sh.lineTo(spanZ/2,0);sh.lineTo(0,riseH);sh.closePath();
+  const o=new THREE.Mesh(new THREE.ShapeGeometry(sh),mat);
+  o.position.set(x,baseY,z);
+  o.rotation.y=signX*Math.PI/2;
+  o.castShadow=o.receiveShadow=true;
+  parent.add(o);meshes++;
+  box(.26,.2,spanZ+.1,M.woodDark,x,baseY-.06,z,parent);
+  return o;
+}
+function coping(x,z,w,d,y,parent=scene){
+  box(w+.3,.22,d+.3,M.stone,x,y,z,parent);
+  const alongX=w>d;
+  for(const s of[1,-1]){
+    if(alongX){
+      const a=box(w+.5,.1,d/2+.4,M.roofEdge,x,y+.16,z+s*(d/4),parent);
+      a.rotation.x=s*.28;
+    }else{
+      const a=box(w/2+.4,.1,d+.5,M.roofEdge,x+s*(w/4),y+.16,z,parent);
+      a.rotation.z=-s*.28;
+    }
+  }
+}
+function latticeWindow(x,y,z,w=1.5,h=1.9,parent=scene){
+  box(w,h,.12,M.window,x,y,z,parent);
+  const fz=z+.08;
+  box(w+.22,.13,.18,M.wood,x,y-h/2,fz,parent);
+  box(w+.22,.13,.18,M.wood,x,y+h/2,fz,parent);
+  box(.13,h+.22,.18,M.wood,x-w/2,y,fz,parent);
+  box(.13,h+.22,.18,M.wood,x+w/2,y,fz,parent);
+  for(let i=1;i<4;i++)box(.06,h,.12,M.wood,x-w/2+i*w/4,y,fz,parent);
+  for(let i=1;i<4;i++)box(w,.06,.12,M.wood,x,y-h/2+i*h/4,fz,parent);
+}
+function plaque(text,w,h,x,y,z,parent=scene,opts={}){
+  const c=document.createElement('canvas');c.width=512;c.height=180;
+  const g=c.getContext('2d');
+  g.fillStyle=opts.bg||'#33201b';g.fillRect(0,0,512,180);
+  g.strokeStyle=opts.fg||'#e9c977';g.lineWidth=7;g.strokeRect(11,11,490,158);
+  g.fillStyle=opts.fg||'#e9c977';
+  g.font='700 '+(opts.size||92)+'px "STSong","SimSun",serif';
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillText(text,256,94);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  box(w+.18,h+.18,.1,M.gold,x,y,z-.02,parent);
+  const o=box(w,h,.1,new THREE.MeshStandardMaterial({map:tex,roughness:.55,metalness:.1}),x,y,z+.06,parent);
+  return o;
+}
+
+/* ================= 地面与铺装 ================= */
+box(210,.3,210,M.grass,0,-.22,0);
+box(HALF_X*2,.2,FRONT_Z-BACK_Z,M.stoneDark,0,.0,(FRONT_Z+BACK_Z)/2);
+box(HALF_X*2-.6,.14,FRONT_Z-BACK_Z-.8,M.court,0,.14,(FRONT_Z+BACK_Z)/2);
+box(7.6,.06,31,M.courtLight,0,.22,9.4);
+for(let z=23.5;z>-5;z-=3.2)box(7.2,.02,.14,M.stoneDark,0,.25,z);
+for(const x of[-18.5,-13.8,-9.2,9.2,13.8,18.5])for(let z=23;z>-5;z-=4.4)box(3.8,.03,.1,M.stoneDark,x,.22,z);
+for(let z=23;z>-5;z-=4.4)box(21,.03,.1,M.stoneDark,0,.22,z);
+box(24,.5,8,M.stone,0,.25,29.4);
+box(23.4,.14,7.4,M.courtLight,0,.5,29.4);
+for(let i=0;i<3;i++)box(13,.2,1.1+i*.7,M.stone,0,.2+i*.2,33.8+i*.6);
+
+/* ================= 院墙 ================= */
+function wallRun(x,z,w,d){
+  brickWall(w,3.3,d,M.plaster,x,1.95,z);
+  coping(x,z,w,d,3.72);
+}
+wallRun(-16.0,FRONT_Z,15.4,.72);
+wallRun(16.0,FRONT_Z,15.4,.72);
+wallRun(-HALF_X,-1,.72,FRONT_Z-BACK_Z);
+wallRun(HALF_X,-1,.72,FRONT_Z-BACK_Z);
+wallRun(0,BACK_Z,HALF_X*2,.72);
+for(let x=-21;x<=21;x+=3.6)if(Math.abs(x)>9)box(.72,2.8,.9,M.plasterShadow,x,1.7,FRONT_Z);
+for(const s of[-1,1])for(let z=-24;z<=23;z+=4.4)box(.9,2.8,.72,M.plasterShadow,s*HALF_X,1.7,z);
+for(const x of[-HALF_X,HALF_X])for(const z of[FRONT_Z,BACK_Z]){
+  cyl(1.46,1.58,4.4,M.plaster,x,2.25,z,scene,16);
+  cyl(1.62,1.62,.24,M.stone,x,4.56,z,scene,16);
+  roof(x,z,4.4,4.4,4.7,1.3,M.roofHi);
+  box(.24,.9,.24,M.gold,x,6.2,z);
+}
+
+/* ================= 山门 ================= */
+const GP=.72;
+const GW=17.4, GD=7.8;
+const GEAVE=GP+6.63, GRIDGE=2.35;
+const gate=new THREE.Group();
+gate.position.set(0,0,GATE_Z);
+scene.add(gate);
+const gateCols=[-7.8,-3.0,3.0,7.8];
+box(19.2,.62,8.4,M.stone,0,.31,0,gate);
+box(18.6,.14,7.6,M.stoneDark,0,.6,0,gate);
+// 山门台基前的三级踏跺（向院内逐级下降）
+for(let i=0;i<3;i++){
+  const top=.62-(i+1)*.127;
+  box(12,top,.7,M.stone,0,top/2,-4.55-i*.7,gate);
+}
+for(const x of gateCols)column(x,0,6.63,GP,gate,M.plaster);
+for(const s of[-1,1]){
+  brickWall(4.85,6.63,1.0,M.plaster,s*5.4,GP+3.315,0,gate);
+  latticeWindow(s*5.4,GP+4.35,.56,1.8,2.2,gate);
+}
+box(6.4,.3,1.0,M.stoneDark,0,GP+.15,0,gate);
+brickWall(6.0,1.43,1.0,M.plaster,0,GP+5.92,0,gate);
+box(16.4,.7,1.06,M.redDark,0,GP+5.55,0,gate);
+box(16.6,.13,.2,M.goldMatte,0,GP+5.9,.58,gate);
+box(16.4,.5,1.1,M.wood,0,GP+6.38,0,gate);
+for(const x of gateCols)bracketSet(x,-.7,GP+6.05,gate,1.4);
+for(const s of[-1,1]){
+  const leaf=new THREE.Group();
+  leaf.position.set(s*2.95,GP+.3,-.16);
+  leaf.rotation.y=s*Math.PI*.37;
+  gate.add(leaf);
+  box(2.86,4.2,.12,M.woodWarm,-s*1.43,2.1,0,leaf);
+  for(let r=0;r<3;r++){
+    box(2.68,.09,.15,M.woodDark,-s*1.43,.95+r*1.16,.1,leaf);
+    for(let c=0;c<3;c++)box(.32,.32,.08,M.gold,-s*(.55+c*.75),.95+r*1.16,.17,leaf);
+  }
+  box(.15,4.2,.15,M.woodDark,-s*2.82,2.1,0,leaf);
+  box(.18,.22,.18,M.gold,-s*1.43,2.05,.14,leaf);
+}
+for(const s of[-1,1])for(const t of[-1,1])cyl(.3,.36,.44,M.stone,s*2.95,GP+.22,t*.42,gate,12);
+roof(0,0,GW,GD,GEAVE,GRIDGE,M.roof,gate);
+gableEnd(1,8.05,0,GD,GRIDGE,GEAVE,M.plasterWarm,gate);
+gableEnd(-1,-8.05,0,GD,GRIDGE,GEAVE,M.plasterWarm,gate);
+plaque('紫气东来',4.2,1.35,0,GP+5.62,.62,gate,{size:104});
+for(const s of[-1,1]){
+  const px=s*10.0;
+  box(1.5,1.0,1.6,M.stone,px,.5,3.5,gate);
+  box(1.05,.85,1.3,M.stoneDark,px,1.42,3.5,gate);
+  sph(.4,M.stoneDark,px,2.05,3.3,gate,12);
+  box(.46,.46,.34,M.stoneDark,px,2.0,3.9,gate);
+  cyl(.13,.17,.34,M.stoneDark,px-.24,.72,4.2,gate,8);
+}
+
+/* ================= 院中香炉 ================= */
+const burner=new THREE.Group();
+burner.position.set(0,.24,9.2);
+scene.add(burner);
+cyl(2.1,2.4,.26,M.stone,0,.13,0,burner,8);
+cyl(1.85,2.1,.2,M.stoneDark,0,.34,0,burner,8);
+for(let i=0;i<3;i++){
+  const a=i/3*Math.PI*2+Math.PI/6;
+  cyl(.22,.3,1.15,M.bronze,Math.cos(a)*.8,.92,Math.sin(a)*.8,burner,10);
+}
+cyl(1.62,1.1,1.0,M.bronze,0,1.95,0,burner,22);
+cyl(1.66,1.58,.16,M.gold,0,2.5,0,burner,22);
+cyl(1.28,1.34,.22,M.bronze,0,3.52,0,burner,20);
+cyl(1.36,1.26,.52,M.bronze,0,3.16,0,burner,20);
+for(const s of[-1,1])box(.16,.7,.46,M.bronze,s*1.6,3.05,0,burner);
+const lid=new THREE.Mesh(new THREE.ConeGeometry(1.3,.92,20),M.bronze);
+lid.position.set(0,4.05,0);lid.castShadow=true;lid.receiveShadow=true;burner.add(lid);meshes++;
+sph(.17,M.gold,0,4.58,0,burner,10);
+for(const s of[-.32,0,.32])cyl(.045,.045,.95,M.bronze,s,4.6,0,burner,8);
+const smokeMat=new THREE.MeshBasicMaterial({color:0xeae8da,transparent:true,opacity:.18});
+for(let i=0;i<4;i++){
+  const s=new THREE.Mesh(new THREE.TorusGeometry(.44+i*.16,.028,8,26),smokeMat);
+  s.position.set((i-1.5)*.18,5.2+i*.62,.15);
+  s.rotation.x=Math.PI/2;
+  s.userData.base=s.position.y;
+  scene.add(s);
+}
+for(const s of[-1,1])for(const t of[-1,1])cyl(.15,.19,.86,M.stone,s*2.85,.55,9.2+t*2.3,scene,8);
+
+/* ================= 程序化神像（仅偏殿配祀） ================= */
+function makeStatue(scale,robeMat){
+  const g=new THREE.Group();
+  const s=scale;
+  cyl(s*.86,s*.94,s*.14,M.goldDim,0,s*.07,0,g,20);
+  cyl(s*.78,s*.86,s*.1,M.gold,0,s*.19,0,g,20);
+  cyl(s*.56,s*.68,s*.26,robeMat,0,s*.37,0,g,20);
+  cyl(s*.44,s*.56,s*.9,robeMat,0,s*.95,0,g,20);
+  cyl(s*.6,s*.62,s*.05,M.gold,0,s*.28,0,g,20);
+  cyl(s*.38,s*.44,s*.14,M.gold,0,s*1.46,0,g,20);
+  cyl(s*.36,s*.4,s*.72,robeMat,0,s*1.89,0,g,18);
+  const sh=new THREE.Mesh(new THREE.SphereGeometry(s*.42,16,12),robeMat);
+  sh.position.y=s*2.24;sh.scale.set(1.18,.66,.92);sh.castShadow=true;g.add(sh);meshes++;
+  for(const side of[-1,1]){
+    const arm=cyl(s*.1,s*.12,s*.78,robeMat,side*s*.4,s*1.86,s*.08,g,10);
+    arm.rotation.z=side*.2;arm.rotation.x=-.28;
+    sph(s*.12,robeMat,side*s*.46,s*2.16,s*.02,g,10);
+  }
+  sph(s*.13,M.statue,0,s*1.82,s*.36,g,10);
+  cyl(s*.1,s*.1,s*.26,M.statue,0,s*1.82,s*.22,g,10).rotation.x=Math.PI/2;
+  cyl(s*.12,s*.15,s*.16,M.statue,0,s*2.42,0,g,10);
+  sph(s*.31,M.statue,0,s*2.66,0,g,20);
+  cyl(s*.22,s*.26,s*.12,M.gold,0,s*2.9,0,g,16);
+  cyl(s*.1,s*.14,s*.22,M.gold,0,s*3.04,0,g,10);
+  const halo=new THREE.Mesh(new THREE.RingGeometry(s*1.3,s*1.56,30),
+    new THREE.MeshBasicMaterial({color:0xd8b478,transparent:true,opacity:.2,side:THREE.DoubleSide}));
+  halo.position.set(0,s*2.7,-s*.46);g.add(halo);
+  return g;
+}
+
+/* ================= 偏殿（东西对望） ================= */
+function shrine({x,z,rotY,title}){
+  const w=9.4, d=8.4, FP=.72;
+  const RW=10.6, EAVE=FP+4.28, RIDGE=1.95;
+  const g=new THREE.Group();
+  g.position.set(x,0,z);g.rotation.y=rotY;
+  scene.add(g);
+  box(w+1.2,.66,d+.8,M.stone,0,.33,0,g);
+  box(w+.4,.14,d+.1,M.stoneDark,0,.64,0,g);
+  for(let i=0;i<2;i++)box(4.4,.18,1.0+i*.5,M.stone,0,.18+i*.18,-(d/2+.6+i*.5),g);
+  brickWall(w-.9,4.28,.66,M.plaster,0,FP+2.14,-(d/2-.33),g);
+  brickWall(.66,4.28,d-.66,M.plaster,-(w/2-.33),FP+2.14,0,g);
+  brickWall(.66,4.28,d-.66,M.plaster,(w/2-.33),FP+2.14,0,g);
+  const frontZ=d/2-1.3;
+  for(const px of[-(w/2-.8),-(w/2-3.4),w/2-3.4,w/2-.8]){
+    column(px,frontZ,4.28,FP,g);
+    bracketSet(px,frontZ+.3,FP+3.7,g,1.2);
+  }
+  box(w-1.2,.44,.72,M.wood,0,EAVE-.26,frontZ,g);
+  box(w-1.1,.13,.2,M.goldMatte,0,EAVE-.05,frontZ+.40,g);
+  for(const px of[-2.05,2.05])latticeWindow(px,FP+2.4,frontZ-.3,2.3,2.4,g);
+  /* 门楣正中原来有一根朝外伸出的垂花梁，正压在匾额上，已撤除 */
+  box(w-2.4,1.0,1.6,M.woodDark,0,FP+.5,-(d/2-1.3),g);
+  box(w-2.7,.16,1.8,M.gold,0,FP+1.02,-(d/2-1.3),g);
+  const st=makeStatue(.8,M.robeRed);
+  st.position.set(0,FP+1.1,-(d/2-1.35));
+  g.add(st);
+  box(3.6,.15,.8,M.wood,0,FP+.66,-(d/2-2.8),g);
+  for(const s of[-1.2,1.2])cyl(.1,.14,.52,M.gold,s,FP+1.02,-(d/2-2.8),g,10);
+  gableEnd(1,w/2-.15,0,d,RIDGE,EAVE,M.plasterWarm,g);
+  gableEnd(-1,-(w/2-.15),0,d,RIDGE,EAVE,M.plasterWarm,g);
+  roof(0,0,RW,d,EAVE,RIDGE,M.roofHi,g);
+  /* 匾额挂在房瓦之下、门楣之上，不再压在屋面上 */
+  plaque(title,2.9,1.0,0,FP+3.62,frontZ+.42,g,{size:92});
+  for(const s of[-1,1]){
+    box(.08,.08,1.2,M.woodDark,s*3.2,EAVE-.5,frontZ-.4,g);
+    box(.46,.58,.46,M.roofEdge,s*3.2,EAVE-.95,frontZ+.1,g);
+    box(.4,.08,.4,M.gold,s*3.2,EAVE-1.21,frontZ+.1,g);
+  }
+  return g;
+}
+shrine({x:-16.4,z:2.0,rotY:Math.PI/2,title:'财神殿'});
+shrine({x:16.4,z:2.0,rotY:-Math.PI/2,title:'护法殿'});
+
+/* ================= 正殿 · 三清殿 ================= */
+const RW=HALL_W+1.8, RD=HALL_D+2.4;
+const EAVE=T+7.45, RIDGE=5.0;
+const FRONT_COL_Z=HALL_Z+RD/2-1.8;
+// 台明
+box(HALL_W+1.4,.86,RD+.4,M.stone,0,.55,HALL_Z);
+box(HALL_W+.6,.16,RD,M.stoneDark,0,1.02,HALL_Z);
+// 月台（宽 12，标高 1.01）与两级踏跺（向南降至院内）
+box(12,.79,3.1,M.stone,0,.615,-2.1);
+box(11.6,.06,3.0,M.courtLight,0,1.04,-2.1);
+box(11.4,.51,.6,M.stone,0,.495,-0.25);
+box(11.4,.25,.6,M.stone,0,.365,.35);
+// 殿内地坪
+box(HALL_W-1.6,.14,RD-1.6,M.plasterShadow,0,T+.07,HALL_Z);
+const FLOOR=T+.14;
+// 三面墙
+brickWall(.8,7.45,RD-1.6,M.plaster,-(HALL_W/2-.4),T+3.725,HALL_Z);
+brickWall(.8,7.45,RD-1.6,M.plaster,(HALL_W/2-.4),T+3.725,HALL_Z);
+brickWall(HALL_W-1.6,7.45,.8,M.plaster,0,T+3.725,HALL_Z-RD/2+.4);
+// 前檐六柱、檐枋、斗拱
+const hallCols=[-11.6,-7.0,-2.35,2.35,7.0,11.6];
+for(const x of hallCols){
+  column(x,FRONT_COL_Z,7.45,T);
+  column(x,HALL_Z-RD/2+1.9,7.45,T);
+  bracketSet(x,FRONT_COL_Z+.34,T+6.85,scene,1.5);
+}
+box(24.4,.5,.7,M.wood,0,EAVE-.28,FRONT_COL_Z);
+box(24.6,.14,.2,M.goldMatte,0,EAVE-.03,FRONT_COL_Z+.46);
+box(23.4,.62,.5,M.redDark,0,T+6.44,FRONT_COL_Z+.05);
+for(const s of[-1,1])for(const z of[HALL_Z-6.4,HALL_Z,HALL_Z+6.4])latticeWindow(s*(HALL_W/2-.02),T+4.2,z,3.6,3.0);
+gableEnd(1,HALL_W/2-.22,HALL_Z,RD,RIDGE,EAVE,M.plasterWarm);
+gableEnd(-1,-(HALL_W/2-.22),HALL_Z,RD,RIDGE,EAVE,M.plasterWarm);
+roof(0,HALL_Z,RW,RD,EAVE,RIDGE,M.roof);
+plaque('三清殿',4.8,1.6,0,T+6.42,FRONT_COL_Z+.44,scene,{size:106});
+for(const s of[-1,1])box(.32,2.1,.12,M.red,s*2.66,T+6.42,FRONT_COL_Z+.48);
+
+/* 神坛 */
+const ALTAR_Z=HALL_Z-RD/2+3.2;
+const ALTAR_TOP=FLOOR+1.42;
+const ALTAR_SURFACE=FLOOR+1.31;
+box(19,.66,4.8,M.woodDark,0,FLOOR+.33,ALTAR_Z);
+box(19.4,.16,5.1,M.gold,0,FLOOR+.7,ALTAR_Z);
+box(18.2,.44,4.2,M.wood,0,FLOOR+1.0,ALTAR_Z);
+box(18.6,.14,4.5,M.gold,0,FLOOR+1.24,ALTAR_Z);
+for(let i=0;i<2;i++)box(17.8,.18,.75+i*.55,M.woodDark,0,FLOOR+.09+i*.18,ALTAR_Z+2.9+i*.5);
+/* 神龛背屏 */
+box(19.6,6.6,.34,M.woodDark,0,FLOOR+3.3,ALTAR_Z-2.35);
+box(19.8,.16,.42,M.gold,0,FLOOR+6.62,ALTAR_Z-2.35);
+box(19.8,.16,.42,M.gold,0,FLOOR+.02,ALTAR_Z-2.35);
+for(const x of[-9.7,9.7])box(.16,6.6,.42,M.gold,x,FLOOR+3.3,ALTAR_Z-2.35);
+for(let x=-9.0;x<=9.0;x+=1.5)box(.09,6.1,.3,M.woodWarm,x,FLOOR+3.3,ALTAR_Z-2.2);
+for(const y of[FLOOR+2.4,FLOOR+4.6])box(19.4,.14,.36,M.woodWarm,0,y,ALTAR_Z-2.2);
+
+/* 供桌与供器：整体前移，案后留出可绕行的一米半通道 */
+const TABLE_Z=ALTAR_Z+5.6;
+box(8.2,.2,1.8,M.wood,0,FLOOR+.95,TABLE_Z);
+box(7.8,.64,.12,M.redDark,0,FLOOR+.66,TABLE_Z+1.0);
+for(const s of[-1,1])for(const t of[-1,1])box(.17,.85,.17,M.woodDark,s*3.7,FLOOR+.42,TABLE_Z+t*.7);
+/* 香案两旁的一对烛台：短杆、常燃烛火，别做成两根白柱子 */
+const candleFlames=[];
+for(const s of[-2.6,2.6]){
+  cyl(.19,.24,.06,M.gold,s,FLOOR+1.08,TABLE_Z,scene,12);        // 铜盘
+  cyl(.055,.075,.3,M.gold,s,FLOOR+1.25,TABLE_Z,scene,10);       // 烛杆
+  cyl(.085,.06,.05,M.gold,s,FLOOR+1.42,TABLE_Z,scene,10);       // 承烛口
+  cyl(.062,.066,.26,new THREE.MeshStandardMaterial({color:0xe4cfa6,roughness:.72,emissive:0x2a1a08,emissiveIntensity:.5}),
+    s,FLOOR+1.57,TABLE_Z,scene,10);                             // 烛身
+  const fl=cyl(.004,.038,.16,new THREE.MeshBasicMaterial({color:0xffe0a4,transparent:true,opacity:.95,
+    blending:THREE.AdditiveBlending,depthWrite:false}),s,FLOOR+1.79,TABLE_Z,scene,8);
+  const hl=glowSprite(s,FLOOR+1.8,TABLE_Z,scene,.52,0xffc078);
+  hl.material.opacity=.5;
+  candleFlames.push({fl,hl,hlSize:.52,ph:s>0?0.9:2.6});
+}
+/* 供桌正中原有一口大香炉，已按需求撤掉：香案前移，人可绕到案后 */
+
+/* ================= 香案上的许愿宝箱 ================= */
+const WISH_X=0, WISH_Z=TABLE_Z, WISH_TOP=FLOOR+1.05;   // 桌面标高
+const wishGroup=new THREE.Group();
+wishGroup.position.set(WISH_X,WISH_TOP,WISH_Z);
+scene.add(wishGroup);
+let wishPick=null;
+{
+  const bw=.88,bh=.4,bd=.58;
+  wishPick=box(bw,bh,bd,M.woodDark,0,bh/2,0,wishGroup);
+  for(const sx of[-1,1])for(const sz of[-1,1])
+    box(.055,bh+.04,.055,M.gold,sx*(bw/2-.028),bh/2,sz*(bd/2-.028),wishGroup);
+  for(const y of[bh*.64,bh*.24])box(bw+.03,.045,.02,M.gold,0,y,bd/2+.012,wishGroup);
+  box(.14,.16,.045,M.gold,0,bh*.46,bd/2+.03,wishGroup);       // 铜锁扣
+  box(.045,.055,.02,M.bronze,0,bh*.46,bd/2+.055,wishGroup);   // 锁孔
+  box(.3,.055,.16,M.goldMatte,0,bh+.02,-.06,wishGroup);       // 箱口金边
+  // 箱内暗影，投卷时才不会看穿
+  box(bw-.1,.02,bd-.1,new THREE.MeshBasicMaterial({color:0x1a1208}),0,bh-.02,0,wishGroup);
+}
+/* 盖子：以后沿为轴翻开 */
+const wishLid=new THREE.Group();
+wishLid.position.set(WISH_X,WISH_TOP+.4,WISH_Z-.29);
+scene.add(wishLid);
+{
+  box(.92,.1,.62,M.wood,0,.05,.29,wishLid);
+  box(.94,.028,.64,M.gold,0,.106,.29,wishLid);
+  box(.46,.02,.09,M.goldMatte,0,-.005,.56,wishLid);
+  for(const sx of[-1,1])box(.06,.03,.06,M.gold,sx*.34,.11,.29,wishLid);
+}
+/* 投入的纸卷（默认藏起来） */
+const wishScroll=new THREE.Group();
+wishScroll.visible=false;
+scene.add(wishScroll);
+{
+  const paper=new THREE.MeshStandardMaterial({color:0xc2382a,roughness:.8});
+  cyl(.042,.042,.36,paper,0,0,0,wishScroll,10);
+  cyl(.045,.045,.035,M.gold,0,.19,0,wishScroll,10);
+  cyl(.045,.045,.035,M.gold,0,-.19,0,wishScroll,10);
+}
+
+/* 箱子上方挂一块牌子：「许愿箱」 */
+{
+  const sg=new THREE.Group();
+  sg.position.set(WISH_X,WISH_TOP,WISH_Z);
+  scene.add(sg);
+  for(const s of[-1,1]){
+    cyl(.022,.026,.86,M.woodDark,s*.62,.43,0,sg,8);   // 立柱
+    cyl(.04,.04,.05,M.gold,s*.62,.025,0,sg,10);       // 柱脚
+    cyl(.03,.03,.045,M.gold,s*.62,.845,0,sg,10);      // 柱头
+  }
+  box(1.28,.05,.05,M.woodDark,0,.82,0,sg);            // 横杆
+  for(const s of[-1,1])box(.014,.07,.014,M.bronze,s*.26,.775,.03,sg);   // 吊绳
+  plaque('许愿箱',.62,.20,0,.655,.03,sg,{size:84});   // 牌面（悬在箱盖之上）
+}
+
+/* ================= 香案上的签筒 ================= */
+const LOT_X=-1.12, LOT_Z=TABLE_Z, LOT_TOP=FLOOR+1.05;
+const lotGroup=new THREE.Group();
+lotGroup.position.set(LOT_X,LOT_TOP,LOT_Z);
+scene.add(lotGroup);
+let lotPick=null, lotPop=null;
+const lotSticks=[];
+{
+  cyl(.19,.22,.045,M.woodDark,0,.022,0,lotGroup,20);              // 木托
+  cyl(.132,.115,.4,M.woodWarm,0,.245,0,lotGroup,20);              // 桶身（竹木本色，与黑箱拉开）
+  cyl(.135,.135,.02,M.goldDim,0,.06,0,lotGroup,20);               // 下箍
+  cyl(.139,.139,.02,M.goldDim,0,.43,0,lotGroup,20);               // 上箍
+  cyl(.14,.14,.014,M.red,0,.34,0,lotGroup,20);                    // 红绳
+  lotPick=lotGroup;
+  /* 一小把竹签，只露出签头；签头点朱，便于看清 */
+  const tipMat=new THREE.MeshStandardMaterial({color:0xe3d4ae,roughness:.82});
+  const redMat=new THREE.MeshStandardMaterial({color:0xb03b2a,roughness:.66});
+  for(let i=0;i<24;i++){
+    const a=i*2.399963;                          // 黄金角，撒得匀
+    const rr=.03+((i*7)%5)/5*.05;
+    const h=.26+((i*5)%4)/4*.08;
+    const x=Math.cos(a)*rr, z=Math.sin(a)*rr;
+    const st=cyl(.008,.009,h,tipMat,x,.44+h/2-.06,z,lotGroup,6);
+    st.rotation.z=(Math.sin(i*2.1))*.13;
+    st.rotation.x=(Math.cos(i*1.7))*.13;
+    cyl(.0095,.0095,.024,redMat,x,.44+h-.06,z,lotGroup,6);
+    lotSticks.push(st);
+    if(i===7)lotPop=st;                          // 摇出来时先起这一支
+  }
+  /* 记下原始位姿，摇完要放回去 */
+  if(lotPop)lotPop.userData={y0:lotPop.position.y,rz0:lotPop.rotation.z};
+}
+
+/* 长明灯 */
+for(const s of[-1,1]){
+  box(.1,1.5,.1,M.woodDark,s*8.8,T+6.6,HALL_Z-2.2);
+  box(.72,.92,.72,M.red,s*8.8,T+5.4,HALL_Z-2.2);
+  box(.8,.1,.8,M.gold,s*8.8,T+4.9,HALL_Z-2.2);
+  box(.8,.1,.8,M.gold,s*8.8,T+5.94,HALL_Z-2.2);
+}
+/* 内柱与梁架、天花 */
+for(const x of[-8.4,8.4])for(const z of[HALL_Z-7.0,HALL_Z+4.6])column(x,z,7.0,T);
+for(const x of[-8.4,8.4])box(.26,.32,11.6,M.woodDark,x,T+7.14,HALL_Z);
+for(const z of[HALL_Z-7.0,HALL_Z,HALL_Z+4.6])box(18,.26,.32,M.woodDark,0,T+7.14,z);
+box(HALL_W-2.2,.1,RD-2.2,M.woodDark,0,T+7.3,HALL_Z);
+
+/* 三十席蒲团：6 排 × 5 列 */
+const seatRows=[-7.8,-9.5,-11.2,-12.9,-14.6,-16.3];
+const seatCols=[-5.0,-2.5,0,2.5,5.0];
+const seats=[];
+const seatRings=[];
+for(const z of seatRows)for(const x of seatCols){
+  seats.push([x,z]);
+  cyl(.46,.48,.15,M.cushion,x,FLOOR+.075,z,scene,20);
+  cyl(.31,.31,.03,M.gold,x,FLOOR+.16,z,scene,18);
+  // 已被他人占用的席位标记（在线多人时显示）
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.355,.445,30),
+    new THREE.MeshBasicMaterial({color:0xc4714f,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false}));
+  ring.rotation.x=-Math.PI/2;
+  ring.position.set(x,FLOOR+.178,z);
+  ring.visible=false;
+  scene.add(ring);
+  seatRings.push(ring);
+}
+// 前排经案（靠西侧，留出中轴过道）
+box(3.0,.14,.72,M.wood,-8.2,FLOOR+.62,-6.6);
+for(const s of[-1.1,1.1])box(.12,.62,.12,M.woodDark,-8.2+s,FLOOR+.3,-6.6);
+
+/* ================= 随身物件 · 靠近才现的互动按钮 ================= */
+const coinNEl=document.getElementById('coinN');
+const pouchNEl=document.getElementById('pouchN');
+const INV={coin:10,pouch:0};
+function syncWallet(){
+  if(coinNEl)coinNEl.textContent=INV.coin;
+  if(pouchNEl)pouchNEl.textContent=INV.pouch;
+}
+syncWallet();
+
+const IAS=[];
+function addIA(o){IAS.push(o);return o;}
+const iactEl=document.getElementById('iact');
+const iactVerbEl=document.getElementById('iactVerb');
+const iactObjEl=document.getElementById('iactObj');
+let IA_CUR=null;
+
+/* 目标脚下的呼吸光环 */
+const iaRing=new THREE.Mesh(new THREE.RingGeometry(.40,.50,40),
+  new THREE.MeshBasicMaterial({color:0xf0d79a,transparent:true,opacity:0,depthWrite:false,
+    side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+iaRing.rotation.x=-Math.PI/2;
+iaRing.visible=false;
+scene.add(iaRing);
+
+function setIA(it){
+  if(IA_CUR===it)return;
+  IA_CUR=it;
+  if(!iactEl)return;
+  if(!it){
+    iactEl.classList.remove('show');
+    iaRing.visible=false;
+    return;
+  }
+  iactVerbEl.textContent=it.verb;
+  iactObjEl.textContent=it.name;
+  iactEl.classList.add('show');
+  iaRing.position.set(it.pos.x,(it.ringY!=null?it.ringY:.03)+.02,it.pos.z);
+  iaRing.visible=true;
+}
+function updateIA(dt,t){
+  if(!iactEl)return;
+  if(window.__npcOpen||mode!=='rpg'){
+    setIA(null);
+  }else{
+    const p=player.pos;
+    let best=null,bd=1e9;
+    for(const it of IAS){
+      if(it.done)continue;
+      const d=Math.hypot(p.x-it.pos.x,p.z-it.pos.z);
+      if(d<=it.range&&d<bd){bd=d;best=it;}
+    }
+    setIA(best);
+  }
+  if(IA_CUR){
+    iaRing.material.opacity=.16+.12*(Math.sin(t*2.6)*.5+.5);
+    iaRing.scale.setScalar(1+.04*Math.sin(t*2.6));
+  }
+}
+if(iactEl)iactEl.addEventListener('click',()=>{
+  const it=IA_CUR;
+  if(!it)return;
+  try{it.use();}catch(e){console.warn(e);}
+});
+
+/* ---- 铜钱飞入功德箱 ---- */
+const FLY=[];
+const coinGeo=new THREE.CylinderGeometry(.052,.052,.011,16);
+function flyCoin(from,to,done){
+  const m=new THREE.Mesh(coinGeo,M.gold);
+  m.position.copy(from);
+  m.rotation.set(Math.random()*3,Math.random()*3,0);
+  scene.add(m);
+  FLY.push({m,t:0,dur:.62,from:from.clone(),to:to.clone(),done});
+}
+function updateFly(dt){
+  for(let i=FLY.length-1;i>=0;i--){
+    const f=FLY[i];
+    f.t+=dt;
+    const k=Math.min(1,f.t/f.dur);
+    const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    f.m.position.lerpVectors(f.from,f.to,e);
+    f.m.position.y+=Math.sin(Math.PI*k)*.34;
+    f.m.rotation.x+=dt*9;f.m.rotation.z+=dt*6;
+    f.m.scale.setScalar(k>.92?(1-(k-.92)/.08)*1+.0:1);
+    if(k>=1){
+      scene.remove(f.m);
+      FLY.splice(i,1);
+      if(f.done)f.done();
+    }
+  }
+}
+function coinSound(){
+  const c=wake();if(!c)return;
+  const now=c.currentTime;
+  [1480,2240].forEach((f,i)=>{
+    const o=c.createOscillator(),g=c.createGain();
+    o.type='triangle';o.frequency.value=f;
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(i?.10:.16,now+.004);
+    g.gain.exponentialRampToValueAtTime(.0006,now+.20+i*.06);
+    o.connect(g);route(g,.22);
+    o.start(now);o.stop(now+.32+i*.06);
+  });
+}
+/* 金色小光点（投币、拾锦囊时闪一下） */
+const FLASHES=[];
+function spawnFlash(pos,color,size){
+  const m=new THREE.SpriteMaterial({map:SMOKE_TEX,transparent:true,opacity:0,
+    depthWrite:false,color,blending:THREE.AdditiveBlending});
+  const s=new THREE.Sprite(m);
+  s.position.copy(pos);
+  s.scale.setScalar(size*1.6);
+  scene.add(s);
+  FLASHES.push({s,t:0,dur:.7,size});
+}
+function updateFlash(dt){
+  for(let i=FLASHES.length-1;i>=0;i--){
+    const f=FLASHES[i];
+    f.t+=dt;
+    const k=f.t/f.dur;
+    if(k>=1){scene.remove(f.s);f.s.material.dispose();FLASHES.splice(i,1);continue;}
+    f.s.material.opacity=.85*Math.pow(1-k,1.6);
+    f.s.scale.setScalar(f.size*(.7+k*1.7));
+  }
+}
+
+/* ---- 捐功德 ---- */
+function donateMerit(){
+  if(INV.coin<=0){toast('铜钱已尽 · 心到即可');return;}
+  INV.coin--;syncWallet();
+  meritBox.updateMatrixWorld(true);
+  const to=meritBox.localToWorld(new THREE.Vector3(0,.88,.12));
+  const from=new THREE.Vector3(player.pos.x,player.pos.y+(player.pose==='kneel'?.92:1.18),player.pos.z);
+  flyCoin(from,to,()=>{
+    coinSound();
+    spawnFlash(to,0xffd894,.42);
+    toast(INV.coin>0?'功德 +1 · 余 '+INV.coin+' 枚铜钱':'功德 +1 · 铜钱已尽，心到即可');
+  });
+}
+
+/* ---- 上香 ---- */
+function lightIncense(ce){
+  if(!ce)return;
+  if(ce.lit){toast('香烟正盛 · 静候便是');return;}
+  ce.lit=true;ce.t=0;ce.puff=0;
+  for(const s of ce.sticks){s.ember.visible=true;s.ember.scale.setScalar(1);s.glow.visible=true;}
+  const tipY=ce.baseY+ce.sticks[0].y0+ce.sticks[0].h0;
+  for(let i=0;i<3;i++){
+    const st=ce.sticks[i];
+    spawnFlash(new THREE.Vector3(ce.x+st.ox,ce.baseY+st.y0+st.h0,ce.z+st.oz),0xff9a44,.13);
+    spawnPuff(ce.x+st.ox,tipY,ce.z+st.oz,{dur:5.6,scale0:.26,grow:1.8,rise:.3,alpha:.58});
+  }
+  spawnPuff(ce.x,tipY+.06,ce.z,{dur:6.4,scale0:.34,grow:2,rise:.26,alpha:.5});
+  if(typeof qingSound==='function')qingSound(.42);
+  toast('三炷清香已上 · 祈愿上达');
+}
+
+/* ---- 点灯：亮三分钟，最后三秒渐灭；多人时同步给同殿的人 ---- */
+const LAMP_MS=180000;
+function setLampRest(lamp,ms){
+  lamp.rest=Math.max(0,ms|0);
+  lamp.lit=lamp.rest>0;
+  lamp.flame.visible=lamp.lit;
+  lamp.halo.visible=lamp.lit;
+  if(!lamp.lit){
+    lamp.flame.material.opacity=0;
+    lamp.halo.material.opacity=0;
+  }
+}
+function applyLamps(rest){
+  if(!Array.isArray(rest))return;
+  for(let i=0;i<LAMPS.length;i++){
+    const lamp=LAMPS[i];
+    if(!lamp)continue;
+    /* 服务端给的是"还剩多少毫秒"，本地据此重新起算倒计时 */
+    setLampRest(lamp,Number(rest[i])||0);
+  }
+}
+function lightLamp(lamp){
+  if(!lamp)return;
+  if(lamp.lit){toast('这盏灯正亮着');return;}
+  setLampRest(lamp,LAMP_MS);
+  if(typeof pluckSound==='function'){wake();pluckSound(1046+lamp.i*7,0,.34);}
+  toast('灯已点亮 · 三分钟后自灭');
+  if(SOLO||!NET.token||!NET.admitted)return;
+  api('/api/room/lamp',{token:NET.token,index:lamp.i})
+    .then(d=>{if(d&&Array.isArray(d.rest))applyLamps(d.rest);})
+    .catch(()=>{});
+}
+function updateLamps(dt){
+  let litL=0,litR=0;
+  for(const l of LAMPS){
+    if(l.rest<=0)continue;
+    l.rest-=dt*1000;
+    if(l.rest<=0){
+      setLampRest(l,0);
+      continue;
+    }
+    const k=Math.min(1,l.rest/3000);       // 最后三秒渐暗
+    const flick=.94+Math.sin(t*11+l.i*1.7)*.06;
+    l.flame.visible=true;l.halo.visible=true;
+    l.flame.material.opacity=.95*k*flick;
+    l.flame.scale.set(1,.55+.45*k,1);
+    l.halo.material.opacity=.62*k;
+    l.halo.scale.setScalar(l.haloSize*(.74+.26*k)*flick);
+    if(l.x<0)litL++;else litR++;
+  }
+  if(window.__lampLight){
+    window.__lampLight[0].intensity=Math.min(9,litL*1.5);
+    window.__lampLight[1].intensity=Math.min(9,litR*1.5);
+  }
+  /* 香案烛台上的常燃烛火，慢慢摇曳 */
+  for(const c of candleFlames){
+    const f=.9+Math.sin(t*8.4+c.ph)*.07+Math.sin(t*19.3+c.ph*2.1)*.03;
+    c.fl.scale.set(.9+f*.2,.8+f*.45,.9+f*.2);
+    c.hl.scale.setScalar(c.hlSize*(.84+f*.3));
+    c.hl.material.opacity=.42+f*.14;
+  }
+}
+
+/* ---- 许愿：弹窗 + 投卷动画 ---- */
+const wishBoxEl=document.getElementById('wishBox');
+const wishTextEl=document.getElementById('wishText');
+const wishNameEl=document.getElementById('wishName');
+const wishMsgEl=document.getElementById('wishMsg');
+const wishSendEl=document.getElementById('wishSend');
+const wishWebEl=document.getElementById('wishWeb');
+const WISH_ANIM={t:-1,hit:false};
+function wishMsg(t,kind){
+  if(!wishMsgEl)return;
+  wishMsgEl.textContent=t||'';
+  wishMsgEl.className='lvmsg'+(kind?' '+kind:'');
+}
+function openWish(){
+  if(!wishBoxEl)return;
+  window.__wishOpen=true;
+  setIA(null);
+  wishMsg('');
+  wishBoxEl.classList.add('show');
+  if(NET.name&&wishNameEl&&!wishNameEl.value)wishNameEl.value=NET.name;
+  setTimeout(()=>{try{wishTextEl.focus();}catch{}},320);
+}
+function closeWish(){
+  window.__wishOpen=false;
+  if(wishBoxEl)wishBoxEl.classList.remove('show');
+}
+function dropWishScroll(){
+  wishScroll.visible=true;
+  wishScroll.position.set(WISH_X,WISH_TOP+1.6,WISH_Z+.06);
+  wishScroll.rotation.set(0,0,0);
+  WISH_ANIM.t=0;
+  WISH_ANIM.hit=false;
+}
+async function submitWish(){
+  const content=(wishTextEl.value||'').trim();
+  const name=(wishNameEl.value||'').trim();
+  if(Array.from(content).length<2){wishMsg('愿望还没写呢','err');wishTextEl.focus();return;}
+  if(wishSendEl.disabled)return;
+  wishSendEl.disabled=true;
+  const label=wishSendEl.textContent;
+  wishSendEl.textContent='投 入 中…';
+  try{
+    const r=await fetch('/api/wish',{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({content,name,website:wishWebEl?wishWebEl.value:''}),
+    });
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.code!=='OK')throw new Error(j.message||('HTTP '+r.status));
+    const uuid=(j.data&&j.data.uuid)||'';
+    wishMsg('已投入宝箱 · 编号 '+(uuid?uuid.slice(0,6).toUpperCase():'——'),'ok');
+    wishTextEl.value='';
+    dropWishScroll();
+    setTimeout(closeWish,1500);
+  }catch(e){
+    wishMsg((e&&e.message)||'没投进去，再试一次','err');
+  }finally{
+    wishSendEl.disabled=false;
+    wishSendEl.textContent=label||'保 存 愿 望 · 投 入 宝 箱';
+  }
+}
+if(wishSendEl)wishSendEl.addEventListener('click',submitWish);
+{
+  const x=document.getElementById('wishClose');
+  if(x)x.addEventListener('click',closeWish);
+  if(wishBoxEl)wishBoxEl.addEventListener('click',e=>{if(e.target===wishBoxEl)closeWish();});
+}
+function updateWishAnim(dt){
+  if(WISH_ANIM.t<0)return;
+  WISH_ANIM.t+=dt;
+  const T=WISH_ANIM.t;
+  const openK=Math.min(1,Math.max(0,T/.34));
+  const closeK=Math.min(1,Math.max(0,(T-1.18)/.42));
+  wishLid.rotation.x=-1.18*openK*(1-closeK);
+  if(T>.2&&T<1.02){
+    const k=Math.min(1,(T-.2)/.82);
+    wishScroll.position.y=WISH_TOP+1.6-1.02*k*k;
+    wishScroll.rotation.y+=dt*5;
+    wishScroll.rotation.z=Math.sin(k*Math.PI)*.22;
+  }
+  if(T>=1.02&&!WISH_ANIM.hit){
+    WISH_ANIM.hit=true;
+    wishScroll.visible=false;
+    spawnFlash(new THREE.Vector3(WISH_X,WISH_TOP+.48,WISH_Z),0xffd9a0,.32);
+    if(typeof pluckSound==='function'){wake();pluckSound(784,0,.4);pluckSound(1174,.1,.22);}
+  }
+  if(T>1.85){WISH_ANIM.t=-1;wishLid.rotation.x=0;}
+}
+
+/* ---- 签筒：一日一签 ---- */
+const lotBoxEl=document.getElementById('lotBox');
+const lotNoEl=document.getElementById('lotNo');
+const lotLevelEl=document.getElementById('lotLevel');
+const lotTitleEl=document.getElementById('lotTitle');
+const lotPoemEl=document.getElementById('lotPoem');
+const lotReadEl=document.getElementById('lotRead');
+const lotAgainEl=document.getElementById('lotAgain');
+const lotMsgEl=document.getElementById('lotMsg');
+const LOT_ANIM={t:-1};
+let LOT_BUSY=false;
+const LOT_KEY='heqi.lot';
+const LOT_NUM='一二三四五六七八九十';
+
+function lotDayKey(d){
+  d=d||new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function lotToday(){
+  try{
+    const o=JSON.parse(localStorage.getItem(LOT_KEY)||'null');
+    return o&&o.date===lotDayKey()?o:null;
+  }catch{return null;}
+}
+function lotSave(o){
+  try{localStorage.setItem(LOT_KEY,JSON.stringify(o));}catch{}
+}
+function lotNoCn(n){
+  if(n<=10)return LOT_NUM[n-1];
+  if(n<20)return '十'+LOT_NUM[n-11];
+  if(n===20)return '二十';
+  return '二十'+LOT_NUM[n-21];
+}
+function lotMsg(t,kind){
+  if(!lotMsgEl)return;
+  lotMsgEl.textContent=t||'';
+  lotMsgEl.className='lotmsg'+(kind?' '+kind:'');
+}
+function showLot(o,fromCache){
+  if(!lotBoxEl||!o)return;
+  window.__lotOpen=true;
+  setIA(null);
+  lotNoEl.textContent='第 '+lotNoCn(o.no)+' 签';
+  lotLevelEl.textContent=o.level||'';
+  lotLevelEl.dataset.lv=o.level||'';
+  lotTitleEl.textContent=o.title||'';
+  lotPoemEl.innerHTML=(o.poem||[]).map(l=>'<div>'+String(l).replace(/[<>&]/g,'')+'</div>').join('');
+  lotReadEl.textContent=o.read||'';
+  lotMsg(fromCache?'今日这一签已摇过，明日天亮再摇':'');
+  lotAgainEl.disabled=true;
+  lotAgainEl.textContent=fromCache?'今 日 已 摇':'保 存 此 签';
+  lotBoxEl.classList.add('show');
+}
+function closeLot(){
+  window.__lotOpen=false;
+  if(lotBoxEl)lotBoxEl.classList.remove('show');
+  /* 纸签收回筒里 */
+  if(lotPop)lotPop.position.y=lotPop.userData.y0||lotPop.position.y;
+}
+function drawLot(){
+  if(LOT_BUSY)return;
+  const had=lotToday();
+  if(had){showLot(had,true);return;}
+  LOT_BUSY=true;
+  LOT_ANIM.t=0;
+  if(typeof pluckSound==='function'){wake();pluckSound(392,0,.22);pluckSound(330,.16,.2);}
+  setTimeout(async()=>{
+    try{
+      const d=await api('/api/lot',{});
+      lotSave(d);
+      showLot(d,false);
+      if(typeof pluckSound==='function'){wake();pluckSound(1046,0,.34);pluckSound(1568,.12,.24);}
+      if(typeof toast==='function')toast('摇得第 '+lotNoCn(d.no)+' 签 · '+(d.level||''));
+    }catch(e){
+      LOT_ANIM.t=-1;
+      if(typeof toast==='function')toast((e&&e.message)||'签筒卡住了，再摇一次');
+    }finally{LOT_BUSY=false;}
+  },780);
+}
+function updateLotAnim(dt){
+  if(LOT_ANIM.t<0)return;
+  LOT_ANIM.t+=dt;
+  const T=LOT_ANIM.t, DUR=.78;
+  const k=Math.min(1,T/DUR);
+  lotGroup.rotation.z=Math.sin(k*Math.PI*6)*(1-k)*.15;      // 三下渐弱
+  lotGroup.rotation.x=Math.sin(k*Math.PI*4)*(1-k)*.05;
+  if(lotPop){
+    const rise=Math.min(1,Math.max(0,(T-.32)/.42));
+    lotPop.position.y=(lotPop.userData.y0||lotPop.position.y)+rise*.16;
+    lotPop.rotation.z=(lotPop.userData.rz0||0)+rise*.2;
+  }
+  if(T>=DUR){
+    LOT_ANIM.t=-1;
+    lotGroup.rotation.set(0,0,0);
+    if(lotPop){lotPop.position.y=lotPop.userData.y0||lotPop.position.y;lotPop.rotation.z=lotPop.userData.rz0||0;}
+  }
+}
+if(lotAgainEl)lotAgainEl.addEventListener('click',()=>{
+  /* 已有一签时按钮是禁用的；保留回调避免旧缓存下点空 */
+  if(lotToday()){closeLot();return;}
+  drawLot();
+});
+{
+  const x=document.getElementById('lotClose');
+  if(x)x.addEventListener('click',closeLot);
+  if(lotBoxEl)lotBoxEl.addEventListener('click',e=>{if(e.target===lotBoxEl)closeLot();});
+}
+
+/* ---- 收锦囊 ---- */
+function takePouch(p){
+  if(!p||p.taken)return;
+  p.taken=true;
+  p.group.visible=false;
+  INV.pouch++;syncWallet();
+  for(const it of IAS)if(it.pouch===p)it.done=true;
+  spawnFlash(new THREE.Vector3(p.x,ALTAR_SURFACE+TAB_H+.15,p.z),0xffd9a0,.34);
+  if(typeof pluckSound==='function'){wake();pluckSound(880,0,.5);pluckSound(1320,.08,.28);}
+  toast('得红锦囊一枚 · 共 '+INV.pouch+' 枚');
+}
+
+/* ---- 道童：关于作者 / 聊一聊 ---- */
+const npcBoxEl=document.getElementById('npcBox');
+const aboutBoxEl=document.getElementById('aboutBox');
+const npcSayEl=document.getElementById('npcSay');
+const chatLogEl=document.getElementById('chatLog');
+const chatReplyEl=document.getElementById('chatReply');
+const NPC_GREET=[
+  '你来了。院里的事，问我就好。',
+  '香在炉里，烟往天上去。慢慢看。',
+  '廊下风凉，站一会儿也无妨。',
+  '心静了，院子就大了。',
+];
+let npcGreetAt=0;
+function openNpc(){
+  if(!npcBoxEl)return;
+  window.__npcOpen=true;
+  setIA(null);
+  if(npcSayEl){
+    npcGreetAt=(npcGreetAt+1)%NPC_GREET.length;
+    npcSayEl.textContent=NPC_GREET[npcGreetAt];
+  }
+  npcBoxEl.classList.add('show');
+}
+function closeNpc(){
+  window.__npcOpen=false;
+  if(npcBoxEl)npcBoxEl.classList.remove('show');
+}
+function openAbout(){ if(aboutBoxEl)aboutBoxEl.classList.add('show'); }
+function closeAbout(){ if(aboutBoxEl)aboutBoxEl.classList.remove('show'); }
+
+const NPC_QA={
+  who:{q:'这院子谁建的？',a:'AI李探长。从一行念头到眼前这殿宇，砖瓦、香烟与磬声，都是代码里长出来的。点「关于作者」，能找到他。'},
+  dao:{q:'道家怎么行礼？',a:'道家行拱手礼：左手抱右拳，取「吉事尚左」之意。抱于胸前，不深躬，静气凝神便是。你按 E 稽首，也算尽了礼数。'},
+  what:{q:'院里能做什么？',a:'可跪拜三清、敲磬、上香、捐功德、收锦囊。若只是站着看烟，也不算荒废。'},
+};
+function npcAsk(key){
+  const it=NPC_QA[key];
+  if(!it||!chatLogEl)return;
+  const a=document.createElement('div');
+  a.className='msg';
+  a.textContent=it.q;
+  const b=document.createElement('div');
+  b.className='msg me';
+  b.textContent=it.a;
+  chatLogEl.appendChild(a);
+  chatLogEl.appendChild(b);
+  chatLogEl.scrollTop=chatLogEl.scrollHeight;
+  if(typeof pluckSound==='function'){wake();pluckSound(520+Math.random()*80,0,.18);}
+}
+
+/* 弹层按钮绑定 */
+(function bindNpcUI(){
+  const q=(s)=>document.querySelector(s);
+  if(npcBoxEl){
+    q('#npcClose')?.addEventListener('click',closeNpc);
+    npcBoxEl.addEventListener('click',e=>{
+      if(e.target===npcBoxEl)closeNpc();
+      const b=e.target.closest?.('[data-npc]');
+      if(b){
+        if(b.dataset.npc==='about'){
+          closeNpc();openAbout();
+        }else{
+          if(chatLogEl)chatLogEl.classList.add('on');
+          if(chatReplyEl)chatReplyEl.classList.add('on');
+          if(chatLogEl&&!chatLogEl.childElementCount){
+            npcAsk('what');
+          }
+        }
+      }
+      const qb=e.target.closest?.('[data-q]');
+      if(qb)npcAsk(qb.dataset.q);
+    });
+  }
+  if(aboutBoxEl){
+    q('#aboutClose')?.addEventListener('click',closeAbout);
+    aboutBoxEl.addEventListener('click',e=>{
+      if(e.target===aboutBoxEl)closeAbout();
+      const c=e.target.closest?.('[data-copy]');
+      if(!c)return;
+      const txt=c.dataset.copy||'';
+      const done=()=>{
+        toast(c.dataset.label||'已复制');
+        const old=c.querySelector('.cpstate');
+        if(old)old.remove();
+      };
+      const fallback=()=>{
+        const ta=document.createElement('textarea');
+        ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);ta.select();
+        try{document.execCommand('copy');}catch(_){}
+        document.body.removeChild(ta);done();
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done,fallback);
+      }else fallback();
+    });
+  }
+
+  /* ---- 关于作者：留言 / 建议（提交到后台汇总） ---- */
+  (()=>{
+    const nmEl=q('#lvName'), ctEl=q('#lvContact'), txEl=q('#lvText'),
+          hpEl=q('#lvWeb'), msgEl=q('#lvMsg'), btn=q('#lvSend');
+    if(!btn)return;
+    try{
+      const n=localStorage.getItem('heqi.lvName'), c=localStorage.getItem('heqi.lvContact');
+      if(n&&nmEl)nmEl.value=n;
+      if(c&&ctEl)ctEl.value=c;
+    }catch(_){}
+    const say=(t,k)=>{ if(!msgEl)return; msgEl.textContent=t||''; msgEl.className='lvmsg'+(k?' '+k:''); };
+    btn.addEventListener('click',async()=>{
+      const content=(txEl.value||'').trim(), contact=(ctEl.value||'').trim();
+      if(content.length<2){ say('写两句再发吧。','err'); txEl.focus(); return; }
+      if(!contact){ say('建议留个微信或邮箱，作者才好回复你。','err'); ctEl.focus(); return; }
+      btn.disabled=true; say('正 在 送 出 …');
+      try{
+        const r=await fetch('/api/message',{
+          method:'POST',credentials:'same-origin',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            name:(nmEl.value||'').trim(), contact, content,
+            from:'temple', website:hpEl?hpEl.value:'',
+          }),
+        });
+        const j=await r.json().catch(()=>null);
+        if(!r.ok||!j||j.code!=='OK'){
+          say((j&&j.message)||'没送出去，稍后再试。','err');
+          btn.disabled=false; return;
+        }
+        say('留言已送到，谢谢你。','ok');
+        txEl.value='';
+        try{
+          localStorage.setItem('heqi.lvName',(nmEl.value||'').trim());
+          localStorage.setItem('heqi.lvContact',contact);
+        }catch(_){}
+        setTimeout(()=>say(''),5000);
+      }catch(_){ say('网络不太顺，稍后再试。','err'); }
+      btn.disabled=false;
+    });
+  })();
+
+  addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    if(aboutBoxEl&&aboutBoxEl.classList.contains('show'))closeAbout();
+    else if(npcBoxEl&&npcBoxEl.classList.contains('show'))closeNpc();
+  });
+})();
+
+/* ================= 殿内铜磬（可敲） ================= */
+const QING_X=9.8, QING_Z=-4.4;
+const qing=new THREE.Group();
+qing.position.set(QING_X,FLOOR,QING_Z);
+scene.add(qing);
+box(1.08,.10,.78,M.wood,0,.95,0,qing);
+for(const s of[-1,1])for(const t of[-1,1])box(.10,.90,.10,M.woodDark,s*.45,.45,t*.31,qing);
+box(.96,.05,.66,M.redDark,0,.90,0,qing);
+box(1.02,.03,.72,M.goldMatte,0,1.005,0,qing);
+const qingMat=new THREE.MeshStandardMaterial({color:0x9c7b46,roughness:.46,metalness:.62,emissive:0x2e1f0b,emissiveIntensity:.22,side:THREE.DoubleSide});
+/* 磬体：底小、腹鼓、口沿内收的「收口钵」。原先口大底小是敞口碗，
+   敲出来的意象也不对——道门的磬（钵）要收口才立得住余音。 */
+const bowlProf=[];
+for(let i=0;i<=20;i++){
+  const p=i/20;
+  const r=p<.55
+    ? .185+.272*Math.pow(p/.55,.78)              // 下腹：由底向外鼓出
+    : .457-.122*Math.pow((p-.55)/.45,1.35);      // 上口：向内收拢
+  bowlProf.push(new THREE.Vector2(r,p*.42));
+}
+const qingBowl=new THREE.Mesh(new THREE.LatheGeometry(bowlProf,44),qingMat);
+qingBowl.position.y=1.015;
+qingBowl.castShadow=true;qingBowl.receiveShadow=true;
+qing.add(qingBowl);meshes++;
+const qingRim=new THREE.Mesh(new THREE.TorusGeometry(.335,.026,10,44),M.gold);
+qingRim.position.y=1.435;qingRim.rotation.x=Math.PI/2;
+qingRim.castShadow=true;qing.add(qingRim);meshes++;
+const qingInner=new THREE.Mesh(new THREE.CircleGeometry(.305,32),
+  new THREE.MeshBasicMaterial({color:0x17130f}));
+qingInner.position.y=1.398;qingInner.rotation.x=-Math.PI/2;
+qing.add(qingInner);meshes++;
+for(let i=0;i<3;i++)box(.025,.025,.44,M.goldMatte,(i-1)*.22,1.42,.02,qing);
+// 木槌（敲击时绕此轴摆动）
+const malletPivot=new THREE.Group();
+malletPivot.position.set(.40,1.03,.34);
+qing.add(malletPivot);
+cyl(.016,.022,.50,M.woodWarm,0,.26,0,malletPivot,8);
+sph(.058,M.woodWarm,0,.52,0,malletPivot,10);
+malletPivot.rotation.set(-.26,0,-.34);
+// 磬声涟漪
+const qingRipples=[];
+for(let i=0;i<3;i++){
+  const rm=new THREE.MeshBasicMaterial({color:0xe8d6a4,transparent:true,opacity:0,
+    side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+  const r=new THREE.Mesh(new THREE.RingGeometry(.93,1,48),rm);
+  r.position.set(QING_X,FLOOR+1.40,QING_Z);
+  r.rotation.x=-Math.PI/2;r.visible=false;
+  scene.add(r);qingRipples.push(r);
+}
+// 磬的可交互提示环（走近才显）
+const qingHint=new THREE.Mesh(new THREE.RingGeometry(.10,.135,36),
+  new THREE.MeshBasicMaterial({color:0xf2d99c,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+qingHint.position.set(0,1.66,0);
+qingHint.visible=false;
+qing.add(qingHint);
+addIA({id:'qing',pick:qing,pos:new THREE.Vector3(QING_X,0,QING_Z),range:2.6,
+  verb:'敲磬',name:'铜磬',ringY:FLOOR+.02,use:()=>ringQing(1)});
+
+/* ================= 庭院点景 ================= */
+function tree(x,z,s=1){
+  cyl(.24*s,.38*s,3.3*s,M.trunk,x,1.65*s,z,scene,10);
+  for(let i=0;i<9;i++){
+    const a=i*.78;
+    const l=sph(.86*s,i%2?M.leaf:M.leafLight,x+Math.cos(a)*.85*s,3.3*s+(i%3)*.6*s,z+Math.sin(a)*.85*s,scene,12);
+    l.scale.set(.85,1.3,.85);
+  }
+}
+function pine(x,z,s=1){
+  cyl(.17*s,.26*s,2.0*s,M.trunk,x,1.0*s,z,scene,9);
+  for(let i=0;i<4;i++){
+    const c=new THREE.Mesh(new THREE.ConeGeometry(1.55*s-i*.3*s,1.5*s,12),M.pine);
+    c.position.set(x,2.0*s+i*.95*s,z);
+    c.castShadow=true;c.receiveShadow=true;scene.add(c);meshes++;
+  }
+}
+function lantern(x,z){
+  cyl(.1,.1,.2,M.stone,x,.2,z,scene,10);
+  cyl(.05,.06,2.4,M.woodDark,x,1.5,z,scene,8);
+  cyl(.16,.2,.18,M.gold,x,2.66,z,scene,10);
+  cyl(.34,.34,.62,M.red,x,2.28,z,scene,6);
+  cyl(.3,.34,.08,M.gold,x,2.62,z,scene,6);
+  cyl(.34,.3,.08,M.gold,x,1.94,z,scene,6);
+  cyl(.02,.02,.3,M.red,x,1.78,z,scene,6);
+}
+for(const x of[-5.2,5.2])for(const z of[4.5,11.5,18.5])lantern(x,z);
+for(const s of[-1,1]){
+  tree(s*20.6,21.4,1.05);
+  pine(s*20.6,13.0,.95);
+  tree(s*20.8,-2.2,.82);
+}
+for(const s of[-1,1])for(const z of[-23.6,-18.4])pine(s*20.8,z,.88);
+for(const s of[-1,1])for(const z of[32,26,20,14,6,-2,-10])tree(s*(28+z%3),z,.95);
+for(const s of[-1,1])for(const x of[10,18])tree(s*x,35,.9);
+// 阶前铜鹤（月台两侧的院内）
+for(const s of[-1,1]){
+  cyl(.1,.13,.9,M.bronze,s*7.2,.7,-2.4,scene,8);
+  sph(.3,M.bronze,s*7.2,1.24,-2.4,scene,10);
+  cyl(.06,.1,.8,M.bronze,s*7.36,1.56,-2.4,scene,8);
+  sph(.16,M.bronze,s*7.42,2.02,-2.34,scene,10);
+}
+for(const s of[-1,1])for(const z of[-2.6,6.4,14])cyl(.24,.32,.24,M.leafLight,s*11.4,.4,z,scene,10);
+
+/* ================= 功德箱 ================= */
+const MBX=8.6, MBZ=2.4;
+const meritBox=new THREE.Group();
+meritBox.position.set(MBX,.24,MBZ);
+meritBox.rotation.y=-Math.PI/2;          // 正面朝中轴
+scene.add(meritBox);
+{
+  const slotMat=new THREE.MeshStandardMaterial({color:0x0a0c09,roughness:1});
+  box(1.06,.1,1.06,M.stoneDark,0,.05,0,meritBox);
+  box(.9,.62,.9,M.woodWarm,0,.41,0,meritBox);
+  box(.94,.05,.94,M.goldMatte,0,.735,0,meritBox);
+  box(1.0,.08,1.0,M.woodDark,0,.80,0,meritBox);
+  box(1.03,.03,1.03,M.gold,0,.845,0,meritBox);
+  box(.48,.02,.14,M.gold,0,.838,.10,meritBox);
+  box(.42,.04,.08,slotMat,0,.855,.10,meritBox);
+  for(const sx of[-1,1])for(const sz of[-1,1])box(.055,.6,.055,M.goldDim,sx*.44,.41,sz*.44,meritBox);
+  plaque('功德箱',.46,.22,0,.50,.452,meritBox,{size:96});
+  // 箱面散落的几枚铜钱
+  for(const[dx,dz,rz]of[[-.30,.12,.4],[.33,-.05,-.6],[.02,-.30,1.1]]){
+    const c=cyl(.052,.052,.012,M.gold,dx,.868,dz,meritBox,14);
+    c.rotation.z=rz;
+  }
+}
+addIA({id:'merit',pick:meritBox,pos:new THREE.Vector3(MBX,0,MBZ),range:2.4,
+  verb:'捐功德',name:'功德箱',ringY:.25,use:()=>donateMerit()});
+
+/* ================= 三座供台 · 香炉 · 香 ================= */
+const OFFER_X=[-4.9,0,4.9];
+const OFFER_Z=ALTAR_Z+1.55;
+const TAB_H=0.95;                          // 供台标高：要高过前面的供桌，才看得见
+const incenseMat=new THREE.MeshStandardMaterial({color:0xa9713f,roughness:.9});
+const ashMat=new THREE.MeshStandardMaterial({color:0x9d9a8e,roughness:1});
+const emberMat=new THREE.MeshStandardMaterial({color:0xff8a3a,emissive:0xff5a10,emissiveIntensity:3.4,roughness:.5});
+const BURN_SEC=78;                        // 三炷香燃尽所需时间
+const emberGlowMat=new THREE.MeshBasicMaterial({color:0xff6a18,transparent:true,opacity:.42,
+  blending:THREE.AdditiveBlending,depthWrite:false});
+const CENSERS=[];
+const POUCHES=[];
+
+for(let i=0;i<3;i++){
+  const cx=OFFER_X[i];
+  const g=new THREE.Group();
+  g.position.set(cx,ALTAR_SURFACE,OFFER_Z);
+  scene.add(g);
+  // 供案
+  box(2.05,.1,.88,M.wood,0,TAB_H-.05,0,g);
+  box(2.0,.06,.8,M.woodDark,0,TAB_H-.11,0,g);
+  for(const sx of[-.88,.88])for(const sz of[-.33,.33])box(.09,TAB_H-.1,.09,M.woodDark,sx,(TAB_H-.1)/2,sz,g);
+  // 桌围：红布垂到台脚，压一道金边，远处也一眼认得出是供台
+  box(2.0,.52,.04,M.redDark,0,TAB_H-.31,.44,g);
+  box(2.0,.055,.05,M.goldMatte,0,TAB_H-.57,.45,g);
+  box(2.0,.05,.05,M.goldMatte,0,TAB_H-.09,.45,g);
+  // 香炉（三足鼎）
+  const ce=new THREE.Group();
+  ce.position.set(0,TAB_H,0);
+  g.add(ce);
+  for(let k=0;k<3;k++){
+    const a=k/3*Math.PI*2+Math.PI/2;
+    cyl(.034,.042,.13,M.bronze,Math.cos(a)*.15,.055,Math.sin(a)*.15,ce,8);
+  }
+  cyl(.30,.27,.06,M.bronze,0,.145,0,ce,20);
+  cyl(.268,.298,.22,M.bronze,0,.285,0,ce,20);
+  cyl(.312,.278,.05,M.gold,0,.418,0,ce,20);
+  for(const s of[-1,1])box(.05,.1,.13,M.bronze,s*.30,.37,0,ce);
+  cyl(.288,.288,.02,ashMat,0,.428,0,ce,20);
+  // 三炷香（点燃后逐段烧短）
+  const sticks=[];
+  for(let k=0;k<3;k++){
+    const a=k/3*Math.PI*2+Math.PI/2;
+    const ox=Math.cos(a)*.075, oz=Math.sin(a)*.075;
+    const H0=.44, Y0=.43;
+    const st=cyl(.013,.016,H0,incenseMat,ox,Y0+H0/2,oz,ce,6);
+    st.rotation.z=-ox*1.8;st.rotation.x=oz*1.8;
+    const em=sph(.019,emberMat,ox,Y0+H0,oz,ce,6);
+    em.visible=false;
+    const gw=sph(.045,emberGlowMat,ox,Y0+H0,oz,ce,8);
+    gw.visible=false;
+    sticks.push({mesh:st,ember:em,glow:gw,ox,oz,y0:Y0,h0:H0});
+  }
+  const censer={x:cx,z:OFFER_Z,y:ALTAR_SURFACE+TAB_H,baseY:ALTAR_SURFACE+TAB_H,g,ce,sticks,lit:false,t:0,puff:0};
+  CENSERS.push(censer);
+  addIA({id:'censer'+i,pick:ce,pos:new THREE.Vector3(cx,0,OFFER_Z),range:3.1,
+    verb:'上香',name:'香炉',ringY:ALTAR_SURFACE+TAB_H+.025,censer,use:()=>lightIncense(censer)});
+
+  // 供台上的锦囊
+  const pg=new THREE.Group();
+  pg.position.set(cx+.72,ALTAR_SURFACE+TAB_H-.04,OFFER_Z+.10);
+  pg.scale.setScalar(1.32);
+  scene.add(pg);
+  {
+    const cloth=new THREE.MeshStandardMaterial({color:0xb03526,roughness:.86});
+    const clothHi=new THREE.MeshStandardMaterial({color:0xcc4b34,roughness:.78});
+    const body=sph(.117,cloth,0,.145,0,pg,16);
+    body.scale.set(1,.84,.72);
+    cyl(.055,.088,.05,clothHi,0,.232,0,pg,12);
+    const cord=new THREE.Mesh(new THREE.TorusGeometry(.053,.009,6,16),M.gold);
+    cord.position.set(0,.252,0);cord.rotation.x=Math.PI/2;pg.add(cord);meshes++;
+    sph(.027,M.gold,0,.278,0,pg,8);
+    for(const s of[-1,1]){
+      const t=cyl(.005,.003,.10,M.gold,s*.045,.20,.02,pg,5);
+      t.rotation.z=s*.18;
+    }
+    // 云纹压印
+    box(.10,.06,.006,M.goldDim,0,.15,.083,pg);
+  }
+  POUCHES.push({group:pg,id:i,x:cx+.70,z:OFFER_Z+.10,taken:false});
+  addIA({id:'pouch'+i,pick:pg,pos:new THREE.Vector3(cx+.70,0,OFFER_Z+.10),range:3.1,
+    verb:'收锦囊',name:'红锦囊',ringY:ALTAR_SURFACE+.715,pouch:POUCHES[POUCHES.length-1],use:()=>takePouch(POUCHES[i])});
+}
+
+/* ---- 殿中大香炉已撤除（改为蒲团两侧的二十盏灯） ---- */
+
+/* ---- 财神殿门前的小香炉：正对殿门中轴，殿外也可上香 ---- */
+const CAI_X=-10.9, CAI_Z=2.0;   // 对准财神殿门中轴（殿心 z=2.0），立于台明外侧的院地上
+{
+  const g=new THREE.Group();
+  g.position.set(CAI_X,.24,CAI_Z);
+  scene.add(g);
+  cyl(.44,.5,.16,M.stone,0,.08,0,g,18);          // 石座
+  cyl(.36,.4,.1,M.stoneDark,0,.21,0,g,18);
+  const ce=new THREE.Group();
+  ce.position.set(0,.26,0);
+  g.add(ce);
+  for(let k=0;k<3;k++){
+    const a=k/3*Math.PI*2+Math.PI/2;
+    cyl(.05,.058,.16,M.bronze,Math.cos(a)*.19,.08,Math.sin(a)*.19,ce,8);
+  }
+  cyl(.34,.30,.07,M.bronze,0,.19,0,ce,20);
+  cyl(.30,.335,.26,M.bronze,0,.36,0,ce,20);
+  cyl(.35,.31,.06,M.gold,0,.52,0,ce,20);
+  for(const s of[-1,1])box(.06,.13,.17,M.bronze,s*.34,.46,0,ce);
+  cyl(.325,.325,.02,ashMat,0,.535,0,ce,20);
+  const sticks=[];
+  for(let k=0;k<3;k++){
+    const a=k/3*Math.PI*2+Math.PI/2;
+    const ox=Math.cos(a)*.085, oz=Math.sin(a)*.085;
+    const H0=.46, Y0=.53;
+    const st=cyl(.014,.017,H0,incenseMat,ox,Y0+H0/2,oz,ce,6);
+    st.rotation.z=-ox*1.6;st.rotation.x=oz*1.6;
+    const em=sph(.021,emberMat,ox,Y0+H0,oz,ce,6);
+    em.visible=false;
+    const gw=sph(.05,emberGlowMat,ox,Y0+H0,oz,ce,8);
+    gw.visible=false;
+    sticks.push({mesh:st,ember:em,glow:gw,ox,oz,y0:Y0,h0:H0});
+  }
+  const caiCenser={x:CAI_X,z:CAI_Z,y:.24+.26+.54,baseY:.24+.26+.54,g,ce,sticks,lit:false,t:0,puff:0};
+  CENSERS.push(caiCenser);
+  addIA({id:'censerCai',pick:ce,pos:new THREE.Vector3(CAI_X,0,CAI_Z),range:2.8,
+    verb:'上香',name:'财神炉',ringY:.24+.26+.56,censer:caiCenser,use:()=>lightIncense(caiCenser)});
+}
+
+/* ---- 香案上的许愿箱：走近可许愿 ---- */
+addIA({id:'wish',pick:wishPick,pos:new THREE.Vector3(WISH_X,0,WISH_Z),range:2.7,
+  verb:'许愿',name:'许愿宝箱',ringY:WISH_TOP+.02,use:()=>openWish()});
+
+/* ---- 香案上的签筒：走近可摇当日签 ---- */
+addIA({id:'lots',pick:lotPick,pos:new THREE.Vector3(LOT_X,0,LOT_Z),range:2.2,
+  verb:'摇签',name:'签筒',ringY:LOT_TOP+.02,use:()=>drawLot()});
+
+/* ---- 蒲团两侧各十盏灯：靠近可点，亮三分钟渐灭 ---- */
+const LAMP_POS=[];
+const LAMPS=[];
+{
+  const flameMatBase=new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.95,
+    blending:THREE.AdditiveBlending,depthWrite:false});
+  for(const s of[-1,1]){
+    for(let i=0;i<10;i++){
+      const lx=s*7.35, lz=-7.6-i*.96;
+      const g=new THREE.Group();
+      g.position.set(lx,FLOOR,lz);
+      scene.add(g);
+      cyl(.13,.17,.08,M.woodDark,0,.04,0,g,10);     // 木座
+      cyl(.032,.042,.6,M.woodDark,0,.34,0,g,10);    // 灯柱（深木，避免殿内柔光下发白）
+      cyl(.055,.062,.05,M.goldDim,0,.615,0,g,10);   // 束腰铜箍
+      cyl(.14,.09,.09,M.bronze,0,.69,0,g,12);       // 灯盘
+      cyl(.125,.125,.02,M.goldMatte,0,.735,0,g,12);
+      const flame=cyl(.004,.046,.2,flameMatBase.clone(),0,.825,0,g,8);
+      flame.visible=false;
+      const halo=glowSprite(0,.86,0,g,.62,0xffb060);
+      halo.visible=false;
+      const idx=LAMPS.length;
+      const lamp={i:idx,x:lx,z:lz,y:FLOOR+.86,flame,halo,haloSize:.62,lit:false,rest:0};
+      LAMPS.push(lamp);
+      LAMP_POS.push({x:lx,z:lz});
+      addIA({id:'lamp'+idx,pick:flame,pos:new THREE.Vector3(lx,0,lz),range:1.9,
+        verb:'点灯',name:(s<0?'西':'东')+'侧第'+(i+1)+'盏',ringY:FLOOR+.02,lamp,use:()=>lightLamp(lamp)});
+    }
+  }
+  // 两侧各一盏随灯数变亮的柔光，省掉二十个光源
+  window.__lampLight=[-1,1].map(s=>{
+    const pl=new THREE.PointLight(0xffb066,0,13,2);
+    pl.position.set(s*7.35,FLOOR+1.1,-11.8);
+    scene.add(pl);
+    return pl;
+  });
+}
+
+
+/* ================= 烟雾：香炉青烟 + 院中薄雾 ================= */
+const SMOKE_TEX=(()=>{
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const g2=c.getContext('2d');
+  const rg=g2.createRadialGradient(64,64,2,64,64,62);
+  rg.addColorStop(0,'rgba(255,255,255,.66)');
+  rg.addColorStop(.42,'rgba(253,252,248,.26)');
+  rg.addColorStop(1,'rgba(250,250,246,0)');
+  g2.fillStyle=rg;g2.fillRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+})();
+/* 香炉青烟：一组精灵循环上升，随香的燃烧高度收口 */
+const PUFF_POOL=[];
+const PUFF_MAX=LOWQ?16:34;
+for(let i=0;i<PUFF_MAX;i++){
+  const m=new THREE.SpriteMaterial({map:SMOKE_TEX,transparent:true,opacity:0,depthWrite:false,color:0xe4eaea});
+  const sp=new THREE.Sprite(m);
+  sp.visible=false;
+  scene.add(sp);
+  PUFF_POOL.push({sp,life:0,dur:1,x:0,y:0,z:0,drift:0,scale0:.4,grow:.5,rise:.35,alpha:.2,seed:Math.random()*6.28});
+}
+let puffAt=0;
+function spawnPuff(x,y,z,o){
+  const p=PUFF_POOL[puffAt++%PUFF_MAX];
+  p.life=0;p.dur=o.dur||6;
+  p.x=x+(Math.random()-.5)*.05;p.y=y;p.z=z+(Math.random()-.5)*.05;
+  p.drift=(Math.random()-.5)*.5;
+  p.scale0=o.scale0||.22;p.grow=o.grow||.9;
+  p.rise=o.rise||.42;p.alpha=o.alpha||.2;
+  p.seed=Math.random()*6.28;
+  p.sp.position.set(p.x,p.y,p.z);
+  p.sp.material.opacity=0;
+  p.sp.visible=true;
+  return p;
+}
+function updatePuffs(dt,t){
+  for(const p of PUFF_POOL){
+    if(!p.sp.visible)continue;
+    p.life+=dt;
+    const k=p.life/p.dur;
+    if(k>=1){p.sp.visible=false;p.sp.material.opacity=0;continue;}
+    p.y+=p.rise*dt;
+    p.x+=Math.sin(t*.55+p.seed)*.10*dt+p.drift*dt*.18;
+    p.z+=Math.cos(t*.42+p.seed*1.3)*.08*dt;
+    p.sp.position.set(p.x,p.y,p.z);
+    p.sp.scale.setScalar(p.scale0*(1+p.grow*k));
+    p.sp.material.opacity=p.alpha*Math.pow(1-k,1.5)*Math.min(1,k*6);
+  }
+}
+/* 院中香炉也留一缕 */
+let yardPuffAt=0;
+function yardPuff(dt){
+  if(yardPuffAt>0){yardPuffAt-=dt;return;}
+  yardPuffAt=.34;
+  spawnPuff((Math.random()-.5)*.5,4.55+Math.random()*.35,(Math.random()-.5)*.5,
+    {dur:7.5,scale0:.34,grow:1.5,rise:.5,alpha:.14});
+}
+const MIST_TEX=(()=>{
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const g2=c.getContext('2d');
+  const rg=g2.createRadialGradient(64,64,4,64,64,63);
+  rg.addColorStop(0,'rgba(255,255,255,.92)');
+  rg.addColorStop(.35,'rgba(255,255,255,.55)');
+  rg.addColorStop(.72,'rgba(255,255,255,.16)');
+  rg.addColorStop(1,'rgba(255,255,255,0)');
+  g2.fillStyle=rg;g2.fillRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+})();
+/* 院内薄雾：两组点精灵，按高度缓慢上浮并循环 */
+const MIST_LAYERS=[];
+function makeMist(count,size,opacity,y0,y1){
+  const pos=new Float32Array(count*3);
+  const spd=new Float32Array(count);
+  const ph=new Float32Array(count);
+  for(let i=0;i<count;i++){
+    let x,z;
+    if(Math.random()<.66){x=(Math.random()*2-1)*21.5;z=-2.2+Math.random()*25.4;}
+    else{x=(Math.random()*2-1)*11.6;z=-24.6+Math.random()*19.6;}
+    pos[i*3]=x;pos[i*3+1]=y0+Math.random()*(y1-y0);pos[i*3+2]=z;
+    spd[i]=.05+Math.random()*.13;
+    ph[i]=Math.random()*6.28;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat=new THREE.PointsMaterial({
+    map:MIST_TEX,size,transparent:true,opacity,depthWrite:false,
+    color:0xf2f5f0,sizeAttenuation:true,fog:true,
+  });
+  const pts=new THREE.Points(geo,mat);
+  pts.frustumCulled=false;
+  scene.add(pts);
+  MIST_LAYERS.push({pts,pos,spd,ph,count,y0,y1});
+}
+makeMist(LOWQ?90:190,12,.2,.3,4.2);        // 大雾团
+makeMist(LOWQ?70:150,4.6,.22,.2,2.4);       // 低处细雾
+function updateMist(dt,t){
+  for(const L of MIST_LAYERS){
+    const a=L.pos;
+    for(let i=0;i<L.count;i++){
+      const i3=i*3;
+      a[i3+1]+=L.spd[i]*dt;
+      a[i3]+=Math.sin(t*.22+L.ph[i])*.09*dt;
+      a[i3+2]+=Math.cos(t*.17+L.ph[i]*1.7)*.07*dt;
+      if(a[i3+1]>L.y1+.8){
+        a[i3+1]=L.y0;
+        if(Math.random()<.66){a[i3]=(Math.random()*2-1)*21.5;a[i3+2]=-2.2+Math.random()*25.4;}
+        else{a[i3]=(Math.random()*2-1)*11.6;a[i3+2]=-24.6+Math.random()*19.6;}
+      }
+    }
+    L.pts.geometry.attributes.position.needsUpdate=true;
+  }
+}
+
+/* 三炷香燃烧：逐段烧短，火头下移，顶端持续飘烟 */
+function updateCensers(dt,t){
+  for(const ce of CENSERS){
+    if(!ce.lit)continue;
+    ce.t+=dt;
+    const k=Math.min(1,ce.t/BURN_SEC);
+    let tipY=0;
+    for(const s of ce.sticks){
+      const h=Math.max(.035,s.h0*(1-k*.95));
+      s.mesh.scale.y=h/s.h0;
+      s.mesh.position.y=s.y0+h/2;
+      s.ember.position.y=s.y0+h;
+      s.ember.scale.setScalar(Math.max(.45,1-k*.5));
+      s.glow.position.y=s.y0+h;
+      s.glow.scale.setScalar(Math.max(.5,1-k*.4));
+      tipY=ce.baseY+s.y0+h;
+    }
+    if(k>=1){
+      ce.lit=false;
+      for(const s of ce.sticks){
+        s.ember.visible=false;
+        s.glow.visible=false;
+        s.mesh.scale.y=1;
+        s.mesh.position.y=s.y0+s.h0/2;
+      }
+      toast('香已燃尽 · 可再上一炷');
+      continue;
+    }
+    ce.puff-=dt;
+    if(ce.puff<=0){
+      ce.puff=.3+Math.random()*.24;
+      const s=ce.sticks[(Math.random()*3)|0];
+      spawnPuff(ce.x+s.ox,tipY,ce.z+s.oz,
+        {dur:6+Math.random()*1.6,scale0:.28,grow:1.9,rise:.3,alpha:.54});
+    }
+  }
+}
+
+/* ================= 光照 ================= */
+scene.add(new THREE.HemisphereLight(0xe7f1f3,0x4b5a48,1.45));
+const sun=new THREE.DirectionalLight(0xfff1d4,2.6);
+sun.position.set(-24,34,30);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-52;sun.shadow.camera.right=52;
+sun.shadow.camera.top=52;sun.shadow.camera.bottom=-52;
+sun.shadow.camera.near=1;sun.shadow.camera.far=150;
+sun.shadow.bias=-.00055;
+scene.add(sun);
+const yardFill=new THREE.PointLight(0xffd9a5,8,36);
+yardFill.position.set(0,7,8);
+scene.add(yardFill);
+const hallLight=new THREE.PointLight(0xffd7a4,42,30,1.7);
+hallLight.position.set(0,6.4,HALL_Z-4.2);
+scene.add(hallLight);
+const altarLight=new THREE.PointLight(0xffe0b0,55,24,1.6);
+altarLight.position.set(0,6.6,ALTAR_Z+2.2);
+scene.add(altarLight);
+const altarFill=new THREE.PointLight(0xffeccb,22,16,2);
+altarFill.position.set(0,3.4,ALTAR_Z+5.5);
+scene.add(altarFill);
+const altarSpot=new THREE.SpotLight(0xffe7c2,58,26,.72,.75,1.5);
+altarSpot.position.set(0,8.1,ALTAR_Z+3.6);
+altarSpot.target.position.set(0,3.2,ALTAR_Z-.4);
+scene.add(altarSpot);scene.add(altarSpot.target);
+const hallLight2=new THREE.PointLight(0xffe3bb,14,22,2);
+hallLight2.position.set(0,4.6,HALL_Z+5);
+scene.add(hallLight2);
+
+/* ================= 模型载入 ================= */
+const loader=new GLTFLoader();
+/* 模型用 EXT_meshopt_compression 编码：同样几何，体积只剩三成。
+   解码器 29KB 且 WASM 内嵌，随包部署即可，不依赖外部 CDN。 */
+loader.setMeshoptDecoder(MeshoptDecoder);
+const ASSET_BASE='./assets/actors/';
+const TEX_BASE='./assets/actors/tex/';
+const INLINE=(typeof window!=='undefined'&&window.__GLB)||{};
+const TEX_INLINE=(typeof window!=='undefined'&&window.__TEX)||{};
+const PRE=(typeof window!=='undefined'&&window.__PRE)||{};
+const PREP=(typeof window!=='undefined'&&window.__PREP)||{got:0,total:0,done:0,n:7};
+function parseGlb(dataUrl){
+  const b64=dataUrl.slice(dataUrl.indexOf(',')+1);
+  const bin=atob(b64);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return parseBuffer(bytes.buffer);
+}
+function parseBuffer(buf){
+  return new Promise((res,rej)=>loader.parse(buf.slice(0),'',res,rej));
+}
+/* 优先吃 head 里早鸟预取的 ArrayBuffer，没有才自己发请求 */
+async function loadModel(file){
+  if(INLINE[file])return parseGlb(INLINE[file]);
+  const buf=await (PRE[file]||fetch(ASSET_BASE+file,{credentials:'same-origin'}).then(r=>{
+    if(!r.ok)throw new Error(file+' HTTP '+r.status);
+    return r.arrayBuffer();
+  }));
+  return parseBuffer(buf);
+}
+
+/* WebP 支持探测：正式上线走 webp（比 jpg 小一半），旧浏览器自动回退 jpg */
+const WEBP=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0;}catch(_){return false;}})();
+let texDone=0;
+const TEX_TOTAL=21;
+
+/* 贴图独立成图片文件，走同源载入：
+   GLTFLoader 对内嵌贴图是用 blob: URL 取图，遇到 CSP（connect-src 'self'）会被拦，
+   模型只出白模。改为显式加载同源图片后手动挂到材质上，任何环境下都稳。 */
+const texCache=new Map();
+function texURL(name){return TEX_BASE+name+(WEBP?'.webp':'.jpg');}
+function texLoad(url){
+  return new Promise(res=>{
+    new THREE.TextureLoader().load(url,
+      t=>{
+        t.flipY=false;                                    // glTF 的 UV 原点在左上
+        t.wrapS=t.wrapT=THREE.RepeatWrapping;
+        t.anisotropy=8;
+        t.needsUpdate=true;
+        res(t);
+      },
+      undefined,
+      ()=>res(null));
+  });
+}
+function loadTex(name,srgb){
+  const ck=name+(srgb?'#s':'#l');
+  if(texCache.has(ck))return texCache.get(ck);
+  const p=(async()=>{
+    let t=null;
+    if(TEX_INLINE[name])t=await texLoad(TEX_INLINE[name]);
+    else{
+      t=await texLoad(texURL(name));
+      if(!t&&WEBP)t=await texLoad(TEX_BASE+name+'.jpg');  // webp 掉链子就退回 jpg
+    }
+    texDone++;paintProgress();
+    if(t)t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;
+    else console.warn('[贴图缺失]',name);
+    return t;
+  })();
+  texCache.set(ck,p);
+  return p;
+}
+let texWarned=false;
+
+/* ---- 加载进度：模型按真实字节，贴图按张数，合起来 0~1 ---- */
+const loadBarEl=document.getElementById('loadBar');
+const loadPctEl=document.getElementById('loadPct');
+const loadStepEl=document.getElementById('loadStep');
+let lastPct=-1;
+function loadRatio(){
+  const modelK=PREP.total>0?Math.min(1,PREP.got/PREP.total):(PREP.done/(PREP.n||7));
+  const texK=Math.min(1,texDone/TEX_TOTAL);
+  return Math.min(.995,modelK*.78+texK*.22);
+}
+function paintProgress(){
+  if(!loadBarEl)return;
+  const r=loadRatio(),pct=Math.round(r*100);
+  if(pct===lastPct)return;
+  lastPct=pct;
+  loadBarEl.style.right=(100-pct)+'%';
+  loadPctEl.textContent=pct+'%';
+}
+function loadStep(text){if(loadStepEl)loadStepEl.textContent=text;}
+const progTimer=setInterval(paintProgress,220);
+async function applyTextures(root,key,fallback=0xcbbfa8){
+  const[base,nm,mr]=await Promise.all([
+    loadTex(key+'-base',true),
+    loadTex(key+'-normal',false),
+    loadTex(key+'-mr',false),
+  ]);
+  if(!base&&!texWarned){
+    texWarned=true;
+    console.error('[贴图缺失] 请确认 assets/actors/tex/ 下的 jpg 已一并部署');
+    try{toast('贴图未加载');}catch{}
+  }
+  root.traverse(o=>{
+    if(!o.isMesh&&!o.isSkinnedMesh)return;
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    ms.forEach(m=>{
+      if(!m)return;
+      if(base){m.map=base;m.color.setHex(0xffffff);}
+      else{m.map=null;m.color.setHex(fallback);}
+      if(nm){m.normalMap=nm;if(m.normalScale)m.normalScale.set(1,1);}
+      if(mr){m.metalnessMap=mr;m.roughnessMap=mr;m.metalness=1;m.roughness=1;}
+      else{m.metalness=.06;m.roughness=.62;}
+      m.needsUpdate=true;
+    });
+  });
+}
+
+function prepModel(root,skinned){
+  root.traverse(o=>{
+    if(!o.isMesh&&!o.isSkinnedMesh)return;
+    o.castShadow=true;o.receiveShadow=true;
+    if(skinned)o.frustumCulled=false;
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    ms.forEach(m=>{
+      if(!m)return;
+      if(m.map){m.map.colorSpace=THREE.SRGBColorSpace;m.map.anisotropy=8;}
+      m.needsUpdate=true;
+    });
+  });
+}
+
+/* ---- 三清：三尊独立实体神像，替换原先的程序化金身 ---- */
+const STATUE_CFG=[
+  {file:'statue-left.glb',   x:-4.9, ry: 0.075, s:2.80},
+  {file:'statue-center.glb', x: 0.0, ry: 0.000, s:2.88},
+  {file:'statue-right.glb',  x: 4.9, ry:-0.075, s:2.80},
+];
+const statueGroup=new THREE.Group();
+scene.add(statueGroup);
+
+/* 神像（13MB）与人物（3MB）并行落地。
+   原先神像是 await 完才轮到小道士，等于把两份下载串成一串，
+   人还没现身就得先等三尊像——这里全部同时发起。 */
+loadStep('殿宇已起 · 正在请神塑像');
+const actorJob=Promise.all([
+  loadModel('daozhang-idle.glb'),
+  loadModel('daozhang-kneel.glb'),
+  loadModel('daozhang-walk.glb'),
+  loadModel('npc-daotong.glb'),
+]);
+await Promise.all(STATUE_CFG.map(async(c)=>{
+  const m=(await loadModel(c.file)).scene;
+  m.scale.setScalar(c.s);
+  m.position.set(c.x,ALTAR_SURFACE,ALTAR_Z);
+  m.rotation.y=c.ry;
+  prepModel(m,false);
+  await applyTextures(m,c.file.replace('.glb',''),0xc9b58c);
+  statueGroup.add(m);
+}));
+
+/* ---- 小道士：站 / 跪 / 行（骨骼动画） ---- */
+loadStep('神像已成 · 唤小道士入殿');
+const [gIdle,gKneel,gWalk,gNpc]=await actorJob;
+const KNEEL_SCALE=0.68;
+
+const actorRoot=new THREE.Group();
+scene.add(actorRoot);
+
+const mdlIdle=gIdle.scene, mdlKneel=gKneel.scene, mdlWalk=gWalk.scene;
+prepModel(mdlIdle,false);prepModel(mdlKneel,false);prepModel(mdlWalk,true);
+await Promise.all([
+  applyTextures(mdlIdle,'daozhang-idle',0x9fb8cf),
+  applyTextures(mdlKneel,'daozhang-kneel',0x9fb8cf),
+  applyTextures(mdlWalk,'daozhang-walk',0x9fb8cf),
+]);
+mdlKneel.scale.setScalar(KNEEL_SCALE);
+actorRoot.add(mdlIdle,mdlKneel,mdlWalk);
+
+const poseOp={kneel:1,idle:0,walk:0};
+const poseTo={kneel:1,idle:0,walk:0};
+const poseFrom={kneel:1,idle:0,walk:0};
+let poseT0=0;
+const POSE_FADE=170;
+function applyOpacity(root,v){
+  root.visible=v>0.004;
+  if(!root.visible)return;
+  const tr=v<0.996;
+  root.traverse(o=>{
+    if(!o.isMesh&&!o.isSkinnedMesh)return;
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    ms.forEach(m=>{
+      if(!m)return;
+      if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true;}
+      m.opacity=v;
+      m.depthWrite=v>0.55;
+    });
+  });
+}
+applyOpacity(mdlKneel,1);applyOpacity(mdlIdle,0);applyOpacity(mdlWalk,0);
+
+/* ---- 道童（NPC）：立在殿内东侧铜磬旁，走近可搭话 ---- */
+const NPC_X=11.25, NPC_Z=-4.55;
+const NPC_FACE=Math.atan2(5.0-NPC_X,-1.0-NPC_Z);   // 面向殿门来客
+const npcRoot=new THREE.Group();
+npcRoot.position.set(NPC_X,FLOOR,NPC_Z);           // 殿内地坪比院子高一个台基，不能沿用 .24
+scene.add(npcRoot);
+/* 脚下青砖台，免得站在土里 */
+box(1.5,.06,1.5,M.stoneDark,0,.03,0,npcRoot);
+box(1.34,.03,1.34,M.stone,0,.075,0,npcRoot);
+
+const mdlNpc=gNpc.scene;
+mdlNpc.scale.setScalar(.78);                  // 原高 1.81m，缩到约 1.41m 的少年身形
+prepModel(mdlNpc,false);
+await applyTextures(mdlNpc,'npc-daotong',0xb9a888);
+{
+  const bb=new THREE.Box3().setFromObject(mdlNpc);
+  mdlNpc.position.y=-bb.min.y+.09;            // 脚底落到台面
+}
+mdlNpc.rotation.y=NPC_FACE;
+npcRoot.add(mdlNpc);
+
+const npcLbl=document.createElement('div');
+npcLbl.className='lbl on';
+npcLbl.textContent='道童 · 守院';
+document.getElementById('labels').appendChild(npcLbl);
+
+addIA({id:'npc',pick:npcRoot,pos:new THREE.Vector3(NPC_X,0,NPC_Z),range:3.0,
+  verb:'上前搭话',name:'道童',ringY:FLOOR+.01,use:()=>openNpc()});
+
+const mixer=new THREE.AnimationMixer(mdlWalk);
+const clipByName={};
+for(const c of gWalk.animations)clipByName[c.name]=c;
+const actWalk=clipByName['Walking']?mixer.clipAction(clipByName['Walking']):null;
+const actBow=clipByName['Formal_Bow']?mixer.clipAction(clipByName['Formal_Bow']):null;
+if(actWalk)actWalk.play();
+if(actBow){actBow.setLoop(THREE.LoopOnce,1);actBow.clampWhenFinished=true;actBow.setEffectiveTimeScale(2.35);}
+mixer.addEventListener('finished',e=>{
+  if(e.action===actBow)endBow();
+});
+
+/* ---- 参拜手势：在 Formal_Bow 之上覆盖双臂，改成道家「拱手抱拳」 ---- */
+const BOW_BONES=(()=>{
+  /* three 载入 GLB 时会把节点名里的冒号去掉（mixamorig:LeftArm → mixamorigLeftArm），
+     所以按后缀找，不能按原名精确匹配。 */
+  const find=(suffix)=>{
+    let hit=null;
+    mdlWalk.traverse(o=>{
+      if(hit||!o.isBone)return;
+      if(o.name===suffix||o.name.endsWith(suffix))hit=o;
+    });
+    return hit;
+  };
+  const o={
+    spine:find('Spine2'),
+    lArm:find('LeftArm'), lFore:find('LeftForeArm'), lHand:find('LeftHand'),
+    rArm:find('RightArm'), rFore:find('RightForeArm'), rHand:find('RightHand'),
+  };
+  const miss=Object.entries(o).filter(([,v])=>!v).map(([k])=>k);
+  if(miss.length)console.warn('[bow] 缺少骨骼',miss.join(','));
+  return miss.length?null:o;
+})();
+const _bv1=new THREE.Vector3(),_bv2=new THREE.Vector3(),_bv3=new THREE.Vector3();
+const _bq1=new THREE.Quaternion(),_bq2=new THREE.Quaternion(),_bq3=new THREE.Quaternion();
+const _UP=new THREE.Vector3(0,1,0);
+function aimBone(bone,child,target,blend){
+  bone.updateWorldMatrix(true,false);
+  child.updateWorldMatrix(true,false);
+  _bv1.setFromMatrixPosition(bone.matrixWorld);
+  _bv2.setFromMatrixPosition(child.matrixWorld).sub(_bv1);
+  if(_bv2.lengthSq()<1e-9)return;
+  _bv2.normalize();
+  _bv3.copy(target).sub(_bv1);
+  if(_bv3.lengthSq()<1e-9)return;
+  _bv3.normalize();
+  _bq1.setFromUnitVectors(_bv2,_bv3);
+  bone.getWorldQuaternion(_bq3);
+  _bq1.multiply(_bq3);                                  // 期望的世界朝向
+  bone.parent.getWorldQuaternion(_bq2).invert();        // 换算回父空间
+  _bq2.multiply(_bq1);
+  bone.quaternion.slerp(_bq2,blend);
+  bone.updateWorldMatrix(true,true);
+}
+/* 绕任意世界轴微转某根骨（用于脊柱微躬） */
+function bendBone(bone,axis,angle,blend){
+  if(!bone)return;
+  const wq=bone.getWorldQuaternion(new THREE.Quaternion());
+  _bq1.setFromAxisAngle(axis,angle*blend);
+  const pq=bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+  bone.quaternion.copy(pq.multiply(_bq1.multiply(wq)));
+  bone.updateWorldMatrix(true,true);
+}
+/* 绕骨自身长轴扭转（手掌朝向用），只改掌心方向不改手臂指向 */
+function twistBone(bone,angle){
+  if(!bone)return;
+  const yAxis=new THREE.Vector3(0,1,0).applyQuaternion(bone.getWorldQuaternion(_bq3));
+  const worldQ=new THREE.Quaternion().setFromAxisAngle(yAxis,angle);
+  const wq=bone.getWorldQuaternion(new THREE.Quaternion());
+  const pq=bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+  bone.quaternion.copy(pq.multiply(worldQ.multiply(wq)));
+  bone.updateWorldMatrix(true,false);
+}
+let HAND_TWIST=1.25;
+let BOW_BEND=-0.24;
+let bowBlend=0;
+let bowRest=null;      // 参拜起始帧的骨骼姿态，每帧从它重算，避免角度累加
+function updateBowPose(dt){
+  if(!BOW_BONES)return;
+  const want=player.pose==='bow'?1:0;
+  bowBlend+=(want-bowBlend)*Math.min(1,dt*(want?8:15));
+  if(bowBlend<.015)return;
+  if(want===1){
+    if(!bowRest){
+      bowRest={};
+      for(const k in BOW_BONES)bowRest[k]=BOW_BONES[k].quaternion.clone();
+    }
+  }else if(bowRest){bowRest=null;return;}
+  if(bowRest){
+    for(const k in BOW_BONES)BOW_BONES[k].quaternion.copy(bowRest[k]);
+    mdlWalk.updateWorldMatrix(true,true);
+  }
+  const fwd=new THREE.Vector3(0,0,1).applyQuaternion(actorRoot.getWorldQuaternion(new THREE.Quaternion()));
+  fwd.y=0;
+  if(fwd.lengthSq()<1e-6)return;
+  fwd.normalize();
+  const right=new THREE.Vector3().crossVectors(fwd,_UP).normalize();   // 角色右手方向
+  // 微躬：绕左右轴（right）转，头略低、脚下不动
+  bendBone(BOW_BONES.spine,right,BOW_BEND,bowBlend);
+  const chest=new THREE.Vector3().setFromMatrixPosition(BOW_BONES.spine.matrixWorld);
+  const handC=chest.clone().addScaledVector(fwd,.27).addScaledVector(_UP,-.11);
+  const elbL=handC.clone().addScaledVector(right,-.22).addScaledVector(fwd,-.06).addScaledVector(_UP,-.06);
+  const elbR=handC.clone().addScaledVector(right,.22).addScaledVector(fwd,-.06).addScaledVector(_UP,-.06);
+  const handL=handC.clone().addScaledVector(fwd,.02).addScaledVector(right,-.012);
+  const handR=handC.clone().addScaledVector(fwd,-.005).addScaledVector(right,.012);
+  for(let pass=0;pass<2;pass++){
+    aimBone(BOW_BONES.lArm,BOW_BONES.lFore,elbL,bowBlend);
+    aimBone(BOW_BONES.rArm,BOW_BONES.rFore,elbR,bowBlend);
+    aimBone(BOW_BONES.lFore,BOW_BONES.lHand,handL,bowBlend);
+    aimBone(BOW_BONES.rFore,BOW_BONES.rHand,handR,bowBlend);
+  }
+  // 掌心转向内侧，才像「拱」而不是「摊手」
+  twistBone(BOW_BONES.lHand,HAND_TWIST);
+  twistBone(BOW_BONES.rHand,-HAND_TWIST);
+}
+
+/* ================= 地面高度 / 通行区域 ================= */
+const CUSHION_Y=FLOOR+.15;
+
+function groundRaw(x,z){
+  if(z<=-3.9)return FLOOR;                                  // 殿内地坪
+  if(z<=-3.55)return T;                                     // 台明前沿
+  const ax=Math.abs(x);
+  if(ax<=6.0){
+    if(z<=-0.55)return 1.01;                                // 月台
+    if(z<=0.05)return .75;                                  // 踏步
+    if(z<=0.65)return .49;
+    return .24;
+  }
+  if(z>=20.8){
+    if(ax<9.6)return .62;                                   // 山门台基
+    if(ax<10.7)return .62-(ax-9.6)*.345;                    // 台基边沿缓坡，避免走下台阶时高度突跳
+  }
+  if(z>=18.4&&ax<6.0)return .24+Math.min(1,(z-18.4)/2.4)*.38;
+  return .24;
+}
+
+const ZONES=[
+  {x0:-22.4,x1:22.4,z0:-3.55,z1:24.5},   // 全院：中轴、四角、墙根一并开放
+  {x0:-9.4,x1:9.4,z0:20.6,z1:24.9},      // 山门台基与门洞
+  {x0:-5.95,x1:5.95,z0:-0.6,z1:1.45},    // 殿前踏步
+  {x0:-5.95,x1:5.95,z0:-3.75,z1:-0.6},   // 月台
+  {x0:-13.1,x1:13.1,z0:-25.4,z1:-3.75},  // 殿内
+];
+const BLOCK_RECT=[
+  {x0:-9.9,x1:9.9,z0:-25.5,z1:-20.4},    // 神坛
+  {x0:-4.2,x1:4.2,z0:-18.6,z1:-16.6},    // 香案（已前移，案后留出通道）
+  {x0:-9.9,x1:-6.6,z0:-7.2,z1:-6.0},     // 西侧经案
+  {x0:11.5,x1:21.3,z0:-3.4,z1:7.4},      // 东偏殿台基
+  {x0:-21.3,x1:-11.5,z0:-3.4,z1:7.4},    // 西偏殿台基
+];
+const BLOCK_CIRC=[{x:0,z:9.2,r:2.6}];
+BLOCK_CIRC.push({x:MBX,z:MBZ,r:.66});          // 功德箱
+BLOCK_CIRC.push({x:NPC_X,z:NPC_Z,r:.62});      // 道童
+for(const x of hallCols){
+  BLOCK_CIRC.push({x,z:FRONT_COL_Z,r:.5});
+  BLOCK_CIRC.push({x,z:HALL_Z-RD/2+1.9,r:.5});
+}
+for(const x of[-8.4,8.4])for(const z of[HALL_Z-7.0,HALL_Z+4.6])BLOCK_CIRC.push({x,z,r:.5});
+for(const x of[-5.2,5.2])for(const z of[4.5,11.5,18.5])BLOCK_CIRC.push({x,z,r:.42});
+for(const s of[-1,1]){
+  BLOCK_CIRC.push({x:s*20.6,z:21.4,r:.65});
+  BLOCK_CIRC.push({x:s*20.6,z:13.0,r:.6});
+  BLOCK_CIRC.push({x:s*20.8,z:-2.2,r:.55});
+  BLOCK_CIRC.push({x:s*7.2,z:-2.4,r:.45});
+}
+for(const s of[-1,1])for(const z of[-2.6,6.4,14])BLOCK_CIRC.push({x:s*11.4,z,r:.42});
+for(const s of[-1,1])for(const t of[-1,1])BLOCK_CIRC.push({x:s*2.85,z:9.2+t*2.3,r:.35});
+for(const s of[-1,1])for(const t of[-1,1])BLOCK_CIRC.push({x:s*10,z:3.5,r:.95});
+BLOCK_CIRC.push({x:QING_X,z:QING_Z,r:.78});   // 殿内铜磬木架
+BLOCK_CIRC.push({x:CAI_X,z:CAI_Z,r:.52});     // 财神殿前小香炉
+for(const p of LAMP_POS)BLOCK_CIRC.push({x:p.x,z:p.z,r:.24});   // 两侧二十盏灯
+
+const inZone=(x,z)=>ZONES.some(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1);
+function blocked(x,z){
+  const R=.34;
+  for(const r of BLOCK_RECT)if(x>r.x0-R&&x<r.x1+R&&z>r.z0-R&&z<r.z1+R)return true;
+  for(const c of BLOCK_CIRC)if((x-c.x)**2+(z-c.z)**2<(c.r+R)**2)return true;
+  return false;
+}
+const canStand=(x,z)=>inZone(x,z)&&!blocked(x,z);
+
+function tryMove(p,dx,dz){
+  if(canStand(p.x+dx,p.z+dz)){p.x+=dx;p.z+=dz;return;}
+  if(canStand(p.x+dx,p.z)){p.x+=dx;return;}
+  if(canStand(p.x,p.z+dz))p.z+=dz;
+}
+function pushOut(p){
+  for(const c of BLOCK_CIRC){
+    const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),min=c.r+.34;
+    if(d<min&&d>1e-4){p.x=c.x+dx/d*min;p.z=c.z+dz/d*min;}
+  }
+}
+
+/* ================= 角色状态 ================= */
+const player={
+  pos:new THREE.Vector3(0,CUSHION_Y,-7.8),
+  yaw:Math.PI,
+  speed:0,
+  pose:'kneel',          // kneel | idle | walk | bow
+  bowT:0,
+};
+const cam={yaw:0,pitch:0};
+
+/* ---- 在线道场状态（多人）：先声明，供角色动作引用 ---- */
+const QS=new URLSearchParams(location.search);
+const SOLO=QS.has('solo')||location.protocol==='file:';
+/* 从首页「入院」跳来会带 ?name=法号：直接落座，不再让人填第二遍 */
+const QNAME=(QS.get('name')||'').replace(/\s+/g,' ').trim().slice(0,12);
+const PRENAME=QNAME||(()=>{try{return (localStorage.getItem('heqi.dharmaName')||'').trim().slice(0,12);}catch{return '';}})();
+/* 上次的会话令牌：刷新时带回去，服务端原地复活形象，不留一具幽灵 */
+const PREV_TOKEN=(()=>{try{return sessionStorage.getItem('heqi.token')||'';}catch{return '';}})();
+const ROOM_MAX=30;
+const NET={
+  token:'',id:0,name:'',admitted:false,online:0,qpos:0,entered:false,
+  seats:new Array(ROOM_MAX).fill(null),names:new Map(),mySeat:null,
+  es:null,sendAt:0,last:{x:NaN,z:NaN,ry:NaN,pose:-1},
+};
+const REMOTES=new Map();
+let gateOpen=false;
+
+function setPose(name){
+  for(const k in poseFrom)poseFrom[k]=poseOp[k];
+  for(const k in poseTo)poseTo[k]=0;
+  player.pose=name;
+  if(name==='kneel')poseTo.kneel=1;
+  else if(name==='walk'||name==='bow')poseTo.walk=1;
+  else poseTo.idle=1;
+  poseT0=performance.now();
+}
+function updatePose(){
+  const k=Math.min(1,(performance.now()-poseT0)/POSE_FADE);
+  const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  for(const key in poseOp)poseOp[key]=poseFrom[key]+(poseTo[key]-poseFrom[key])*e;
+  applyOpacity(mdlKneel,poseOp.kneel);
+  applyOpacity(mdlIdle,poseOp.idle);
+  applyOpacity(mdlWalk,poseOp.walk);
+}
+
+let mode='rpg';   // rpg | tour
+let viewToken=0;
+
+function standUp(quiet){
+  if(player.pose!=='kneel')return;
+  setPose('idle');
+  if(NET.admitted)netSeat(null);
+  toast('小道士起身');
+  if(!quiet&&mode!=='rpg'){/* 起身不打断机位 */}
+}
+function kneelDown(){
+  if(player.pose==='kneel')return;
+  player.speed=0;
+  if(actBow&&actBow.isRunning())actBow.stop();
+  if(actWalk){actWalk.reset();actWalk.setEffectiveWeight(1);actWalk.play();}
+  // 蒲团独占：离哪一席近就占哪一席，被人占了不许跪
+  const si=nearestSeat(player.pos);
+  if(si>=0){
+    const owner=NET.seats[si];
+    if(owner&&owner!==NET.id){toast('此席已有人，另择一席');return;}
+    const[x,z]=seats[si];
+    player.pos.x=x;player.pos.z=z;
+    player.yaw=Math.PI;
+  }
+  setPose('kneel');
+  player.pos.y=groundRaw(player.pos.x,player.pos.z)+.15;
+  toast(si>=0?'小道士跪拜 · 占一席':'小道士跪拜');
+  if(NET.admitted)netSeat(si>=0?si:null);
+}
+function bowNow(){
+  if(player.pose==='kneel'){toast('先起身，再行礼');return;}
+  if(player.pose==='bow')return;
+  if(player.speed>.5)return;
+  // 殿内朝三清
+  if(player.pos.z<-3.6){
+    let d=Math.PI-player.yaw;
+    while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
+    player.yaw+=d;
+  }
+  setPose('bow');
+  if(actBow&&actWalk){
+    actBow.reset();
+    actBow.setEffectiveWeight(1);
+    actBow.play();
+    actBow.paused=true;            // 定格：借它的站姿，不要它的深躬
+    actBow.time=.01;
+    actWalk.setEffectiveWeight(0);
+  }
+  clearTimeout(bowTimer);
+  bowTimer=setTimeout(()=>endBow(),2800);
+  toast(player.pos.z<-3.6?'在三清座前拱手':'拱手参拜');
+}
+let bowTimer=0;
+function endBow(){
+  if(player.pose!=='bow')return;
+  clearTimeout(bowTimer);
+  if(actBow)actBow.fadeOut(.3);
+  if(actWalk){actWalk.reset();actWalk.setEffectiveWeight(1);actWalk.fadeIn(.3);actWalk.play();}
+  setPose('idle');
+}
+
+/* ================= 声音：WebAudio 实时合成（无外部音频文件） ================= */
+const AU={ctx:null,master:null,rev:null};
+function ac(){
+  if(AU.ctx)return AU.ctx;
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return null;
+  const c=new C();
+  const master=c.createGain();master.gain.value=.82;master.connect(c.destination);
+  const conv=c.createConvolver();
+  const len=Math.floor(c.sampleRate*2.6),ir=c.createBuffer(2,len,c.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const d=ir.getChannelData(ch);
+    for(let i=0;i<len;i++){
+      const p=i/len;
+      d[i]=(Math.random()*2-1)*Math.pow(1-p,2.4)*(1-Math.exp(-i/90));
+    }
+  }
+  conv.buffer=ir;
+  const wet=c.createGain();wet.gain.value=.6;conv.connect(wet);wet.connect(master);
+  AU.ctx=c;AU.master=master;AU.rev=conv;
+  return c;
+}
+function wake(){
+  if(window.__muteAudio)return null;
+  const c=ac();
+  if(c&&c.state==='suspended')c.resume();
+  return c;
+}
+function route(node,revAmt){
+  node.connect(AU.master);
+  if(revAmt>0){const s=AU.ctx.createGain();s.gain.value=revAmt;node.connect(s);s.connect(AU.rev);}
+}
+function noiseBurst(sec,curve){
+  const c=AU.ctx,len=Math.max(8,Math.floor(c.sampleRate*sec));
+  const b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,curve);
+  const n=c.createBufferSource();n.buffer=b;return n;
+}
+
+/* 磬：青铜钵的非谐分音，长余韵 */
+function qingSound(level=1){
+  const c=wake();if(!c)return;
+  const t0=c.currentTime+.012;
+  const bus=c.createGain();bus.gain.value=.5*level;route(bus,.75);
+  const base=212+Math.random()*10;
+  const parts=[[1,.5,3.0],[2.02,.28,2.4],[2.76,.2,1.75],[4.08,.13,1.2],[5.44,.085,.85],[7.1,.05,.6],[9.3,.028,.42]];
+  for(const[r,a,dur] of parts){
+    const o=c.createOscillator();o.type='sine';
+    o.frequency.setValueAtTime(base*r*1.004,t0);
+    o.frequency.exponentialRampToValueAtTime(base*r,t0+.55);
+    const g=c.createGain();
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.linearRampToValueAtTime(a,t0+.008);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g);g.connect(bus);
+    o.start(t0);o.stop(t0+dur+.06);
+  }
+  const n=noiseBurst(.05,6);
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2100;bp.Q.value=.9;
+  const ng=c.createGain();ng.gain.value=.3*level;
+  n.connect(bp);bp.connect(ng);ng.connect(bus);
+  n.start(t0);
+}
+
+/* 念珠：珠子相碰的木质脆响 */
+function beadSound(){
+  const c=wake();if(!c)return;
+  const t0=c.currentTime+.004;
+  const o=c.createOscillator();o.type='triangle';
+  o.frequency.setValueAtTime(840+Math.random()*130,t0);
+  o.frequency.exponentialRampToValueAtTime(510,t0+.045);
+  const g=c.createGain();
+  g.gain.setValueAtTime(.0001,t0);
+  g.gain.linearRampToValueAtTime(.032,t0+.0035);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+.115);
+  o.connect(g);g.connect(AU.master);
+  o.start(t0);o.stop(t0+.14);
+}
+
+/* 古琴：谐波堆 + 触弦噪声，散板 */
+function pluckSound(freq,when,level=1){
+  const c=AU.ctx;if(!c)return;
+  const t0=when||c.currentTime+.01;
+  const bus=c.createGain();bus.gain.value=.52*level;route(bus,.55);
+  const harm=[1,2,3,4.01,5.03,6.2];
+  harm.forEach((h,i)=>{
+    const o=c.createOscillator();
+    o.type=i===0?'triangle':'sine';
+    o.frequency.setValueAtTime(freq*h*1.002,t0);
+    o.frequency.exponentialRampToValueAtTime(freq*h,t0+.10);
+    const g=c.createGain();
+    const amp=.40/Math.pow(h,1.08);
+    const dur=1.9/(1+i*.52);
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.linearRampToValueAtTime(amp,t0+.006);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g);g.connect(bus);
+    o.start(t0);o.stop(t0+dur+.05);
+  });
+  const n=noiseBurst(.03,4);
+  const hp=c.createBiquadFilter();hp.type='bandpass';hp.frequency.value=Math.min(5200,freq*4.6);hp.Q.value=.85;
+  const ng=c.createGain();ng.gain.value=.2*level;
+  n.connect(hp);hp.connect(ng);ng.connect(bus);
+  n.start(t0);
+}
+
+/* 箫：气声 + 颤音 */
+function xiaoSound(freq,when,dur=3.2,level=.45){
+  const c=AU.ctx;if(!c)return;
+  const t0=when||c.currentTime+.01;
+  const bus=c.createGain();bus.gain.value=1;route(bus,.8);
+  const g=c.createGain();
+  g.gain.setValueAtTime(.0001,t0);
+  g.gain.linearRampToValueAtTime(level*.26,t0+.5);
+  g.gain.setValueAtTime(level*.26,t0+dur*.62);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(freq,t0);
+  const o2=c.createOscillator();o2.type='triangle';o2.frequency.setValueAtTime(freq*2,t0);
+  const g2=c.createGain();g2.gain.value=.13;
+  const vib=c.createOscillator();vib.frequency.value=4.7;
+  const vg=c.createGain();vg.gain.value=freq*.0065;
+  vib.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);
+  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(bus);
+  const n=noiseBurst(.55,1.6);
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq*2.4;bp.Q.value=2.4;
+  const ng=c.createGain();ng.gain.value=level*.05;
+  n.connect(bp);bp.connect(ng);ng.connect(g);
+  o.start(t0);o2.start(t0);vib.start(t0);n.start(t0);
+  o.stop(t0+dur+.06);o2.stop(t0+dur+.06);vib.stop(t0+dur+.06);
+}
+
+/* ================= 日用功课 ================= */
+const pract={
+  bead:false, breath:false,
+  beadCount:0, beadAngle:0, beadPassed:0,
+  breathT:0, breathCycles:0,
+  qingCount:0, qingAt:0, flashAt:0,
+};
+
+/* ---- 念珠：二十七颗沉香珠 + 金母珠，环颈盘转 ---- */
+const BEAD_N=27, BEAD_RING_R=.148, BEAD_SHIFT=Math.PI*2/BEAD_N;
+const beadRig=new THREE.Group();
+beadRig.position.set(0,.46,.315);
+beadRig.rotation.x=.12;
+beadRig.visible=false;
+actorRoot.add(beadRig);
+const beadRing=new THREE.Group();
+beadRig.add(beadRing);
+const beadWoodMat=new THREE.MeshStandardMaterial({color:0x6d4530,roughness:.48,metalness:.07});
+const beadGoldMat=new THREE.MeshStandardMaterial({color:0xd2a763,roughness:.34,metalness:.62,emissive:0x3a2408,emissiveIntensity:.4});
+for(let i=0;i<BEAD_N;i++){
+  const a=i*BEAD_SHIFT;
+  const isMaster=i===0;
+  const b=new THREE.Mesh(new THREE.SphereGeometry(isMaster?.030:.021,12,10),isMaster?beadGoldMat:beadWoodMat);
+  b.position.set(Math.cos(a)*BEAD_RING_R,Math.sin(a)*BEAD_RING_R,(i%2?-.008:.004));
+  b.castShadow=false;
+  beadRing.add(b);
+}
+// 诵经地环：每捻一珠，足下金环脉动一次（第三人称背后视角也能看见）
+const chantRing=new THREE.Mesh(new THREE.RingGeometry(.52,.74,72),
+  new THREE.MeshBasicMaterial({color:0xf0cd86,transparent:true,opacity:0,side:THREE.DoubleSide,
+    depthWrite:false,blending:THREE.AdditiveBlending}));
+chantRing.rotation.x=-Math.PI/2;
+chantRing.visible=false;
+scene.add(chantRing);
+let chantAt=0;
+
+// 前胸母珠下的短流苏
+const tassel=new THREE.Group();
+tassel.position.set(0,-BEAD_RING_R-.005,.004);
+tassel.rotation.x=-.12;
+beadRig.add(tassel);
+cyl(.008,.008,.04,M.gold,0,-.024,0,tassel,6);
+for(let i=0;i<7;i++){
+  const st=cyl(.005,.0025,.085,M.red,(i-3)*.010,-.085,0,tassel,5);
+  st.rotation.z=(i-3)*.05;
+}
+
+/* ---- 调息：足下气环随呼吸开合 ---- */
+const breathRing=new THREE.Mesh(new THREE.RingGeometry(.87,1.0,72),
+  new THREE.MeshBasicMaterial({color:0x78c4a4,transparent:true,opacity:0,side:THREE.DoubleSide,
+    depthWrite:false}));
+breathRing.rotation.x=-Math.PI/2;
+breathRing.visible=false;
+scene.add(breathRing);
+const breathHalo=new THREE.Mesh(new THREE.RingGeometry(1.03,1.09,72),
+  new THREE.MeshBasicMaterial({color:0xc4e6d2,transparent:true,opacity:0,side:THREE.DoubleSide,
+    depthWrite:false,blending:THREE.AdditiveBlending}));
+breathHalo.rotation.x=-Math.PI/2;
+breathHalo.visible=false;
+scene.add(breathHalo);
+
+const BREATH_STEPS=[{n:'吸气',d:4},{n:'停息',d:2},{n:'呼气',d:6}];
+const BREATH_CYCLE=12;
+function breathPhase(){
+  let s=pract.breathT%BREATH_CYCLE,acc=0;
+  for(const p of BREATH_STEPS){
+    if(s<acc+p.d)return {name:p.n,left:Math.max(1,Math.ceil(acc+p.d-s)),k:(s-acc)/p.d};
+    acc+=p.d;
+  }
+  return {name:'吸气',left:4,k:1};
+}
+
+/* ---- 听曲：本地琴曲（assets/music/1..6.mp3，按序号接续循环） ---- */
+const MUSIC={on:false,auto:true,i:0,el:null,gen:false,vol:.9,next:0,step:0,timer:0,drone:null,mel:2};
+const TRACK_N=6;
+const TRACK_CN=['一','二','三','四','五','六'];
+const trackSrc=(n)=>(window.__AUDIO&&window.__AUDIO[n])||('./assets/music/'+n+'.mp3');
+const SCALE=[0,2,4,7,9];
+const ROOT=146.83, STEP=.62;
+function droneOn(){
+  const c=AU.ctx;if(!c||MUSIC.drone)return;
+  const g=c.createGain();g.gain.value=0;
+  g.gain.linearRampToValueAtTime(.075,c.currentTime+3.5);
+  route(g,.35);
+  const oscs=[];
+  for(const [f,a] of [[73.42,1],[110.0,.55],[36.71,.42]]){
+    const o=c.createOscillator();o.type='sine';o.frequency.value=f;
+    const og=c.createGain();og.gain.value=a;
+    const lfo=c.createOscillator();lfo.type='sine';lfo.frequency.value=.05+Math.random()*.06;
+    const lg=c.createGain();lg.gain.value=a*.5;
+    lfo.connect(lg);lg.connect(og.gain);
+    o.connect(og);og.connect(g);
+    o.start();lfo.start();oscs.push(o,lfo);
+  }
+  MUSIC.drone={g,oscs};
+}
+function droneOff(){
+  const c=AU.ctx;if(!c||!MUSIC.drone)return;
+  const {g,oscs}=MUSIC.drone;MUSIC.drone=null;
+  g.gain.cancelScheduledValues(c.currentTime);
+  g.gain.setValueAtTime(g.gain.value,c.currentTime);
+  g.gain.linearRampToValueAtTime(0,c.currentTime+1.4);
+  setTimeout(()=>oscs.forEach(o=>{try{o.stop();}catch(_){}}),1700);
+}
+function musicLoop(){
+  const c=AU.ctx;
+  if(!c||!MUSIC.on)return;
+  while(MUSIC.next<c.currentTime+.55){
+    const when=MUSIC.next,s=MUSIC.step;
+    if(s%2===0&&Math.random()<.74){
+      MUSIC.mel=Math.max(0,Math.min(4,MUSIC.mel+[-2,-1,0,1,1,2][Math.floor(Math.random()*6)]));
+      const oct=Math.random()<.34?1:0;
+      const semi=SCALE[MUSIC.mel]+12*oct;
+      pluckSound(ROOT*Math.pow(2,semi/12),when,.9);
+    }
+    if(s%8===0)pluckSound(73.42,when,.72);
+    if(s%24===10&&Math.random()<.75){
+      const semi=SCALE[Math.floor(Math.random()*5)]+12;
+      xiaoSound(ROOT*Math.pow(2,semi/12),when,3.6,.4);
+    }
+    if(s%40===24){qingSound(.26);qingFlash();}
+    MUSIC.step++;
+    MUSIC.next+=STEP;
+  }
+  MUSIC.timer=setTimeout(musicLoop,150);
+}
+
+/* 音频元素：一曲终了自动接下一曲，六曲之后回到第一曲 */
+function musicAudio(){
+  if(MUSIC.el)return MUSIC.el;
+  const a=document.createElement('audio');
+  a.preload='auto';a.volume=0;a.loop=false;
+  a.addEventListener('ended',()=>{
+    if(!MUSIC.on)return;
+    playTrack(MUSIC.i>=TRACK_N?1:MUSIC.i+1);
+  });
+  a.addEventListener('error',()=>{ if(MUSIC.on)musicFallback(); });
+  MUSIC.el=a;
+  return a;
+}
+let musicFade=0;
+function fadeMusic(to,ms,after){
+  const a=musicAudio();
+  clearInterval(musicFade);
+  const from=a.volume,t0=performance.now();
+  musicFade=setInterval(()=>{
+    const k=Math.min(1,(performance.now()-t0)/ms);
+    try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(_){}
+    if(k>=1){clearInterval(musicFade);if(after)after();}
+  },40);
+}
+function playTrack(n){
+  MUSIC.i=Math.min(TRACK_N,Math.max(1,n));
+  const a=musicAudio();
+  a.src=trackSrc(MUSIC.i);
+  try{a.currentTime=0;}catch(_){}
+  const p=a.play();
+  if(p&&p.catch)p.catch(()=>{ if(MUSIC.on)musicFallback(); });
+  fadeMusic(MUSIC.vol,1100);
+  renderPract();
+}
+function musicFallback(){
+  // 曲谱没随包（离线版缺文件）→ 退回实时合成的《云水吟》
+  if(MUSIC.gen)return;
+  MUSIC.gen=true;
+  if(MUSIC.el){try{MUSIC.el.pause();}catch(_){}}
+  const c=wake();
+  if(c){MUSIC.next=c.currentTime+.18;droneOn();musicLoop();}
+  toast('曲谱未随身 · 以琴箫代奏');
+  renderPract();
+}
+
+/* ---- 敲磬 ---- */
+function qingFlash(){
+  pract.flashAt=performance.now();
+  const now=performance.now();
+  qingRipples.forEach((r,i)=>{r.userData.t0=now+i*130;});
+}
+function ringQing(level=1){
+  qingSound(level);
+  qingFlash();
+  pract.qingCount++;
+  pract.qingAt=performance.now();
+  toast('磬声 · 第 '+pract.qingCount+' 响');
+  renderPract();
+}
+
+/* ---- 开关 ---- */
+function markBtn(name,on){
+  const b=document.querySelector('.nav button[data-prac="'+name+'"]');
+  if(b)b.classList.toggle('on',!!on);
+}
+function toggleBead(force){
+  const want=force===undefined?!pract.bead:!!force;
+  if(want===pract.bead&&force!==undefined)return;
+  pract.bead=want;
+  beadRig.visible=want;
+  chantRing.visible=want;
+  if(want){
+    pract.beadAngle=0;pract.beadPassed=0;pract.beadCount=0;
+    beadRing.rotation.z=0;
+    wake();
+    toast('掐珠诵经');
+  }else toast('收珠入袖');
+  markBtn('bead',want);
+  renderPract();
+}
+function toggleBreath(force){
+  const want=force===undefined?!pract.breath:!!force;
+  if(want===pract.breath&&force!==undefined)return;
+  pract.breath=want;
+  if(want){pract.breathT=0;pract.breathCycles=0;toast('调息 · 吸四停二呼六');}
+  else toast('收功');
+  breathRing.visible=want;breathHalo.visible=want;
+  if(!want){breathRing.material.opacity=0;breathHalo.material.opacity=0;}
+  markBtn('breath',want);
+  renderPract();
+}
+function startMusic(silent){
+  if(MUSIC.on)return;
+  MUSIC.on=true;
+  wake();
+  if(MUSIC.gen){
+    const c=AU.ctx;
+    if(c){MUSIC.next=c.currentTime+.18;droneOn();musicLoop();}
+  }else{
+    if(!MUSIC.i)MUSIC.i=1;
+    const a=musicAudio();
+    if(a.getAttribute('src')!==trackSrc(MUSIC.i)){
+      playTrack(MUSIC.i);
+    }else{
+      const p=a.play();
+      if(p&&p.catch)p.catch(()=>{ if(MUSIC.on)musicFallback(); });
+      fadeMusic(MUSIC.vol,700);
+    }
+    if(!silent)toast('听曲 · 第'+TRACK_CN[MUSIC.i-1]+'韵');
+  }
+  markBtn('music',true);
+  renderPract();
+}
+function stopMusic(){
+  if(!MUSIC.on)return;
+  MUSIC.on=false;
+  clearTimeout(MUSIC.timer);
+  if(MUSIC.gen)droneOff();
+  else if(MUSIC.el){
+    const a=MUSIC.el;
+    fadeMusic(0,600,()=>{try{a.pause();}catch(_){}});
+  }
+  markBtn('music',false);
+  renderPract();
+  toast('曲终 · 余音在梁');
+}
+function toggleMusic(force){
+  const want=force===undefined?!MUSIC.on:!!force;
+  if(want)startMusic();else stopMusic();
+  MUSIC.auto=want;          // 用户一旦手动开关，就按他的意思来，不再自动起曲
+}
+/* 默认听曲：浏览器不许无交互出声，等第一次点按/按键再悄悄起曲 */
+(function armAutoMusic(){
+  const once=()=>{
+    document.removeEventListener('pointerdown',once,true);
+    document.removeEventListener('keydown',once,true);
+    if(MUSIC.auto&&!MUSIC.on)startMusic(true);
+  };
+  document.addEventListener('pointerdown',once,true);
+  document.addEventListener('keydown',once,true);
+  markBtn('music',true);   // 按钮一开始就显示为开
+})();
+
+/* ---- 每帧推进 ---- */
+function updatePrac(dt){
+  const now=performance.now();
+  // 念珠
+  if(pract.bead){
+    pract.beadAngle+=dt*.52;
+    beadRing.rotation.z=-pract.beadAngle;
+    const passed=Math.floor(pract.beadAngle/BEAD_SHIFT);
+    if(passed>pract.beadPassed){
+      pract.beadCount+=passed-pract.beadPassed;
+      pract.beadPassed=passed;
+      beadSound();
+      chantAt=performance.now();
+    }
+    const baseY=player.pose==='kneel'?.48:.96;
+    beadRig.position.y=baseY+Math.sin(now/900)*.012;
+    beadGoldMat.emissiveIntensity=.4+Math.sin(now/160)*.06;
+  }
+  // 调息
+  if(pract.breath){
+    pract.breathT+=dt;
+    pract.breathCycles=Math.floor(pract.breathT/BREATH_CYCLE);
+    const ph=breathPhase();
+    const grow=ph.name==='吸气'?.70+.55*ph.k:ph.name==='停息'?1.25:1.25-.55*ph.k;
+    const px=player.pos.x,pz=player.pos.z;
+    const gy=groundRaw(px,pz)+.03;
+    breathRing.position.set(px,gy,pz);
+    breathHalo.position.set(px,gy+.01,pz);
+    breathRing.scale.setScalar(grow);
+    breathHalo.scale.setScalar(grow*1.05);
+    const exhale=ph.name==='呼气'?ph.k:0;
+    breathRing.material.opacity=.42*(.5+.5*ph.k);
+    breathHalo.material.opacity=.10*(1-exhale);
+  }
+  // 敲磬余韵
+  const e=(now-pract.flashAt)/1000;
+  if(pract.flashAt&&e>=0&&e<1.3){
+    const k=Math.min(1,e/.26);
+    malletPivot.rotation.x=-.26+Math.sin(k*Math.PI)*.66;
+    const wob=Math.exp(-e*6)*.055;
+    qingBowl.rotation.z=Math.sin(e*46)*wob;
+    qingBowl.position.x=Math.sin(e*46)*wob*.4;
+    qingMat.emissiveIntensity=.1+Math.exp(-e*3.4)*1.5;
+  }else{
+    malletPivot.rotation.x=-.26;
+    qingBowl.rotation.z=0;qingBowl.position.x=0;
+    qingMat.emissiveIntensity=.1;
+  }
+  chantRing.visible=pract.bead;
+  if(pract.bead){
+    const ce=(now-chantAt)/1000;
+    chantRing.position.set(player.pos.x,groundRaw(player.pos.x,player.pos.z)+.04,player.pos.z);
+    chantRing.scale.setScalar(1+Math.min(.18,ce*.30));
+    chantRing.material.opacity=.19+.55*Math.exp(-ce*2.6);
+  }
+  // 铜磬提示环：镜头靠近才浮现
+  const qd=Math.hypot(camera.position.x-QING_X,camera.position.z-QING_Z);
+  qingHint.visible=qd<12;
+  if(qingHint.visible){
+    qingHint.position.y=1.66+Math.sin(now/640)*.03;
+    qingHint.material.opacity=.34+Math.sin(now/640)*.16;
+    qingHint.quaternion.copy(camera.quaternion);
+    qingHint.scale.setScalar(1+Math.sin(now/640)*.08);
+  }
+  for(const r of qingRipples){
+    const t0=r.userData.t0;
+    if(!t0){r.visible=false;continue;}
+    const ee=(now-t0)/1000;
+    if(ee<0||ee>1.85){r.visible=false;continue;}
+    r.visible=true;
+    const k=ee/1.85;
+    r.scale.setScalar(.4+k*2.6);
+    r.material.opacity=.44*(1-k)*(1-k);
+  }
+}
+
+/* ---- 左侧功课浮标 ---- */
+let practKey='';
+function renderPract(){
+  const list=[];
+  if(pract.bead)list.push({h:'<i></i>念珠 · 已诵 <b>'+pract.beadCount+'</b> 声'});
+  if(pract.breath){
+    const ph=breathPhase();
+    list.push({h:'<i></i>调息 · <b>'+ph.name+'</b> '+ph.left+'s · 第 <b>'+(pract.breathCycles+1)+'</b> 息'});
+  }
+  if(MUSIC.on)list.push({h:'<i></i>听曲 · '+(MUSIC.gen?'《云水吟》':'清音 第'+TRACK_CN[(MUSIC.i||1)-1]+'韵')+'<span class="eq"><span style="animation-delay:-.05s"></span><span style="animation-delay:-.35s"></span><span style="animation-delay:-.6s"></span><span style="animation-delay:-.2s"></span></span>'});
+  if(pract.qingCount>0&&performance.now()-pract.qingAt<6000)list.push({cls:'q',h:'<i></i>铜磬 · 已叩 <b>'+pract.qingCount+'</b> 响'});
+  const key=list.map(o=>o.h).join('|');
+  if(key===practKey)return;
+  practKey=key;
+  practEl.innerHTML=list.map(o=>'<div class="chip '+(o.cls||'')+'">'+o.h+'</div>').join('');
+}
+
+
+/* ================= 输入 ================= */
+const keys=new Set();
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+  if(gateOpen)return;
+  if(e.repeat)return;
+  keys.add(k);
+  if(k==='e')bowNow();
+  if(k==='q'||k==='k')kneelDown();
+  if(k==='r')standUp();
+  if(k==='f')toggleBead();
+  if(k==='g')toggleBreath();
+  if(k==='h')ringQing(1);
+  if(k==='j')toggleMusic();
+});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>keys.clear());
+
+const canvas=renderer.domElement;
+let dragging=false,lastX=0,lastY=0,dragDist=0;
+canvas.addEventListener('pointerdown',e=>{
+  dragging=true;lastX=e.clientX;lastY=e.clientY;dragDist=0;
+  try{canvas.setPointerCapture?.(e.pointerId);}catch(_){}
+});
+const endDrag=()=>{dragging=false;};
+canvas.addEventListener('pointerup',e=>{
+  const wasDrag=dragDist>7;
+  endDrag();
+  if(wasDrag)return;
+  // 点击小道士 → 起身；点击铜磬 → 敲磬
+  const ndc=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
+  const ray=new THREE.Raycaster();
+  ray.setFromCamera(ndc,camera);
+  const hitQ=ray.intersectObject(qing,true)[0];
+  const hitA=ray.intersectObject(actorRoot,true)[0];
+  if(hitQ&&(!hitA||hitQ.distance<hitA.distance)){ringQing(1);return;}
+  if(hitA){
+    if(player.pose==='kneel')standUp();
+    else toast('小道士');
+    return;
+  }
+  // 点道童 → 搭话面板（走近才算数）
+  if(npcRoot.visible){
+    const hitN=ray.intersectObject(npcRoot,true)[0];
+    const dn=Math.hypot(player.pos.x-NPC_X,player.pos.z-NPC_Z);
+    if(hitN&&dn<=3.2){openNpc();return;}
+  }
+  if(player.pose==='kneel'){
+    // 点到别处也给个提示
+    tipEl.classList.add('show');
+  }
+});
+canvas.addEventListener('pointercancel',endDrag);
+canvas.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  dragDist+=Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY);
+  lastX=e.clientX;lastY=e.clientY;
+});
+
+/* ================= 相机 ================= */
+function enterRpg(){
+  mode='rpg';viewToken++;
+  controls.enableZoom=false;
+  const p=player.pos;
+  const t=new THREE.Vector3(p.x,p.y+(player.pose==='kneel'?.9:1.28),p.z);
+  cam.yaw=Math.atan2(camera.position.x-controls.target.x,camera.position.z-controls.target.z);
+  const pitch=player.pos.z<-3.9?.02:.26;
+  const off=new THREE.Vector3(Math.sin(cam.yaw)*Math.cos(pitch),Math.sin(pitch)+.04,Math.cos(cam.yaw)*Math.cos(pitch)).multiplyScalar(camDistFor());
+  controls.target.copy(t);
+  camera.position.copy(t).add(off);
+  controls.update();
+  setNavActive(null);
+  statusEl.textContent='漫游 · WASD 行走 · E 参拜 · F 念珠 · G 调息 · H 敲磬 · J 听曲';
+  desc.textContent='院子全域可走：WASD 行走，Shift 奔跑，E 拱手参拜。财神殿门前有一炉香，蒲团两侧共二十盏灯可点，亮三分钟自灭且同殿可见；殿内香案上可许愿、可摇当日签；功德箱可捐铜钱，供台上的红锦囊可收；铜磬旁有位道童，可搭话。';
+}
+function camDistFor(){
+  // 竖屏手机横向视野窄，机器要往后退一点，否则人物糊满屏
+  const k=innerWidth<560?1.38:1;
+  if(player.pose==='kneel')return (player.pos.z<-3.9?6.6:6.8)*k;
+  return (player.pos.z<-3.9?4.6:6.2)*k;
+}
+
+// 线段与竖直圆柱求交，返回最近命中距离（无命中返回 maxT）
+function segCyl(o,u,maxT,cx,cz,r,y0,y1){
+  const ox=o.x-cx, oz=o.z-cz;
+  const a=u.x*u.x+u.z*u.z;
+  if(a<1e-7)return maxT;
+  const b=2*(ox*u.x+oz*u.z), c=ox*ox+oz*oz-r*r;
+  const disc=b*b-4*a*c;
+  if(disc<=0)return maxT;
+  const sq=Math.sqrt(disc);
+  let best=maxT;
+  for(const s of[(-b-sq)/(2*a),(-b+sq)/(2*a)]){
+    if(s>0.05&&s<best){
+      const y=o.y+u.y*s;
+      if(y>y0&&y<y1)best=s;
+    }
+  }
+  return best;
+}
+
+function updateRpgCamera(dt){
+  const p=player.pos;
+  const ty=p.y+(player.pose==='kneel'?.95:1.3);
+  const want=new THREE.Vector3(p.x*.92,ty,p.z);
+  const delta=want.clone().sub(controls.target);
+  const k=1-Math.pow(.0008,dt);
+  delta.multiplyScalar(k);
+  controls.target.add(delta);
+  camera.position.add(delta);
+  controls.update();
+
+  const tgt=controls.target, cam=camera.position;
+  // 殿内：不出墙、不穿顶，机位压到接近水平，保证三清尊容不被裁切
+  if(p.z<-3.9){
+    cam.x=Math.max(-12.9,Math.min(12.9,cam.x));
+    cam.z=Math.max(-25.1,cam.z);
+    if(cam.y>tgt.y+.06)cam.y=tgt.y+.06;
+    if(cam.y<tgt.y-1.7)cam.y=tgt.y-1.7;
+  }
+  // 第三人称固定距离 + 遇到香炉等障碍自动拉近
+  const dir=cam.clone().sub(tgt);
+  const cur=dir.length();
+  if(cur>1e-4){
+    dir.divideScalar(cur);
+    const wantD=camDistFor();
+    const hit=segCyl(tgt,dir,wantD,0,9.2,2.55,.2,5.0);
+    const D=Math.max(1.6,Math.min(wantD,hit-.4));
+    const nd=cur+(D-cur)*Math.min(1,dt*12);
+    cam.copy(tgt).addScaledVector(dir,nd);
+  }
+  const gx=groundRaw(cam.x,cam.z);
+  const minY=Math.max(groundRaw(p.x,p.z),gx)+.6;
+  if(cam.y<minY)cam.y=minY;
+  if(cam.y>30)cam.y=30;
+  controls.update();
+}
+
+function updatePlayer(dt){
+  if(gateOpen){player.speed=0;return;}
+  let fx=0,fz=0;
+  if(keys.has('w')||keys.has('arrowup'))fz-=1;
+  if(keys.has('s')||keys.has('arrowdown'))fz+=1;
+  if(keys.has('a')||keys.has('arrowleft'))fx-=1;
+  if(keys.has('d')||keys.has('arrowright'))fx+=1;
+
+  const wantMove=(fx||fz);
+  if(wantMove&&player.pose==='kneel'){
+    // 手机没有键盘，按方向键就是想走：直接起身，不必再去点小人
+    if(document.body.classList.contains('touch'))standUp();
+    else toast('点一下小道士，他便起身');
+  }
+  const moving=wantMove&&(player.pose==='idle'||player.pose==='walk');
+
+  if(moving){
+    const len=Math.hypot(fx,fz);
+    fx/=len;fz/=len;
+    // 以镜头朝向为前
+    const camYaw=Math.atan2(camera.position.x-controls.target.x,camera.position.z-controls.target.z);
+    const dirX=Math.sin(camYaw)*fz+Math.cos(camYaw)*fx;
+    const dirZ=Math.cos(camYaw)*fz-Math.sin(camYaw)*fx;
+    const targetYaw=Math.atan2(dirX,dirZ);
+    let diff=targetYaw-player.yaw;
+    while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;
+    player.yaw+=diff*Math.min(1,dt*12);
+
+    const running=keys.has('shift');
+    const want=running?4.2:1.9;
+    player.speed+=(want-player.speed)*Math.min(1,dt*9);
+    tryMove(player.pos,dirX*player.speed*dt,dirZ*player.speed*dt);
+    pushOut(player.pos);
+  }else{
+    player.speed+=(0-player.speed)*Math.min(1,dt*11);
+    if(player.speed<.14)player.speed=0;
+  }
+
+  if(player.pose==='kneel'){
+    const kY=groundRaw(player.pos.x,player.pos.z)+.15;
+    player.pos.y+=(kY-player.pos.y)*Math.min(1,dt*8);
+  }else{
+    player.pos.y+= (groundRaw(player.pos.x,player.pos.z)-player.pos.y)*Math.min(1,dt*10);
+  }
+  actorRoot.position.copy(player.pos);
+  actorRoot.rotation.y=player.yaw;
+
+  if(player.pose==='idle'&&player.speed>.35)setPose('walk');
+  else if(player.pose==='walk'&&player.speed<=.35)setPose('idle');
+
+  if(player.pose==='walk'&&actWalk){
+    const run=player.speed>2.6;
+    const base=run?1:.62;
+    actWalk.setEffectiveTimeScale(Math.min(2.4,base+player.speed/3.6));
+  }
+
+  // 姿态淡入淡出（按真实时间，与帧率无关）
+  updatePose();
+}
+
+/* ================= 机位导览 ================= */
+const views={
+  overview:{pos:[40,26,52],target:[0,5,-2],text:'一门一院总览：南向山门，院中铜香炉，东西两座偏殿对望，中轴尽端为三清殿。'},
+  gate:{pos:[0,8.2,50],target:[0,5.2,18],text:'山门：三开间四柱，中门洞开、双扇板门向内折起，穿门可见院落与三清殿。'},
+  court:{pos:[24,16,26],target:[0,3.2,2],text:'院落：铜香炉居中，左右偏殿（财神殿 / 护法殿）对望，御路直抵三清殿阶前。'},
+  hall:{pos:[6.5,8.4,19],target:[0,5.0,-11],text:'三清殿：前檐六柱五间全开，透过檐下可见殿内神坛三尊与梁架。'},
+  inner:{pos:[0,3.5,-2.2],target:[0,3.35,-16],text:'殿内：小道士跪于蒲团，三清像居中高坐，供桌香烛在前，6×5 共 30 席蒲团铺满朝拜空间。'}
+};
+function setNavActive(name){
+  document.querySelectorAll('.nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+}
+function go(name){
+  const v=views[name];if(!v)return;
+  mode='tour';
+  controls.enableZoom=true;
+  const token=++viewToken;
+  setNavActive(name);
+  desc.textContent=v.text;
+  statusEl.textContent='机位导览 · 拖动旋转 · 滚轮缩放 · 数字键 1-5 切换';
+  tipEl.classList.remove('show');
+  const from=camera.position.clone(),fromT=controls.target.clone();
+  const to=new THREE.Vector3(...v.pos),toT=new THREE.Vector3(...v.target),t0=performance.now();
+  function step(now){
+    if(token!==viewToken)return;
+    const p=Math.min(1,(now-t0)/680),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    camera.position.lerpVectors(from,to,e);
+    controls.target.lerpVectors(fromT,toT,e);
+    controls.update();
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+document.querySelectorAll('.nav button[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+document.querySelectorAll('.nav button[data-act]').forEach(b=>b.addEventListener('click',()=>{
+  const a=b.dataset.act;
+  if(a==='stand'){standUp();if(mode==='tour')enterRpg();}
+  else if(a==='bow')bowNow();
+  else if(a==='kneel')kneelDown();
+  else if(a==='rpg')enterRpg();
+}));
+document.querySelectorAll('.nav button[data-prac]').forEach(b=>b.addEventListener('click',()=>{
+  const a=b.dataset.prac;
+  if(a==='bead')toggleBead();
+  else if(a==='breath')toggleBreath();
+  else if(a==='qing')ringQing(1);
+  else if(a==='music')toggleMusic();
+}));
+addEventListener('keydown',e=>{
+  if(gateOpen)return;
+  const k={1:'overview',2:'gate',3:'court',4:'hall',5:'inner'}[e.key];
+  if(k)go(k);
+});
+
+/* ================= 在线道场：入殿 / 排队 / 化身 / 法号标签 ================= */
+const gateEl=document.getElementById('gate');
+const gdescEl=document.getElementById('gdesc');
+const gformEl=document.getElementById('gform');
+const gstatEl=document.getElementById('gstat');
+const gnoteEl=document.getElementById('gnote');
+const qnumEl=document.getElementById('qnum');
+const dharmaEl=document.getElementById('dharma');
+const ghintEl=document.getElementById('ghint');
+const enterBtn=document.getElementById('enterBtn');
+const roomEl=document.getElementById('room');
+const labelBox=document.getElementById('labels');
+
+const escHtml=(s)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.code!=='OK')throw new Error(j.message||('HTTP '+r.status));
+  return j.data;
+}
+
+/* ---- 蒲团 ---- */
+function nearestSeat(p){
+  let best=-1,bd=1.4;
+  for(let i=0;i<seats.length;i++){
+    const d=Math.hypot(seats[i][0]-p.x,seats[i][1]-p.z);
+    if(d<bd){bd=d;best=i;}
+  }
+  return best;
+}
+function applySeats(arr){
+  if(!Array.isArray(arr))return;
+  for(let i=0;i<ROOM_MAX;i++){
+    const owner=arr[i]==null?null:arr[i];
+    NET.seats[i]=owner;
+    const ring=seatRings[i];
+    if(ring)ring.visible=owner!=null&&owner!==NET.id;
+  }
+}
+async function netSeat(idx){
+  if(SOLO||!NET.token||!NET.admitted)return;
+  if(idx===null||idx===undefined){
+    if(NET.mySeat!=null)NET.seats[NET.mySeat]=null;
+    NET.mySeat=null;
+    try{await api('/api/room/seat',{token:NET.token,seat:null});}catch{}
+    return;
+  }
+  const ok=await claimSeat(idx);
+  if(!ok){
+    toast('此席刚被人占了');
+    if(player.pose==='kneel')standUp(true);
+  }
+}
+async function claimSeat(idx){
+  try{
+    const d=await api('/api/room/seat',{token:NET.token,seat:idx});
+    if(d&&d.ok){NET.mySeat=d.seat;NET.seats[idx]=NET.id;return true;}
+  }catch{/* 网络抖动：交给下一帧快照修正 */}
+  return false;
+}
+
+/* ---- 远端化身：低模 LOD + 独立实例 ---- */
+const LODBUF={};
+const LOD_SCALE={idle:1,kneel:KNEEL_SCALE,walk:1};
+async function lodBuffer(key){
+  if(LODBUF[key])return LODBUF[key];
+  const r=await fetch('./assets/actors/lod/daozhang-'+key+'.glb');
+  if(!r.ok)throw new Error('LOD '+key+' '+r.status);
+  const b=await r.arrayBuffer();
+  LODBUF[key]=b;
+  return b;
+}
+/* parseBuffer 在文件上方统一定义（模型与远端 LOD 共用一份） */
+
+function makeLabel(text){
+  const el=document.createElement('div');
+  el.className='lbl';
+  el.textContent=text||'道友';
+  labelBox.appendChild(el);
+  return el;
+}
+
+function makeRemote(id,name,x,y,z,ry,pose){
+  const group=new THREE.Group();
+  group.position.set(x,y,z);
+  group.rotation.y=ry;
+  scene.add(group);
+  const rec={id,name:name||'',group,parts:{},loading:new Map(),shown:'',want:'',
+    mixer:null,walkAct:null,bowAct:null,tx:x,ty:y,tz:z,tryaw:ry,tpose:pose,label:makeLabel(name)};
+  REMOTES.set(id,rec);
+  const key=pose===0?'kneel':(pose===2||pose===3)?'walk':'idle';
+  rec.want=key;
+  ensurePart(rec,key);
+  return rec;
+}
+
+async function ensurePart(rec,key){
+  if(rec.parts[key])return rec.parts[key];
+  if(rec.loading.has(key))return rec.loading.get(key);
+  const p=(async()=>{
+    let gltf;
+    try{
+      gltf=await parseBuffer(await lodBuffer(key));
+    }catch(e){
+      console.warn('[化身加载失败]',key,e&&e.message);
+      return null;
+    }
+    const root=gltf.scene;
+    root.scale.setScalar(LOD_SCALE[key]);
+    prepModel(root,key==='walk');
+    await applyTextures(root,'daozhang-'+key,0x9fb8cf);
+    root.visible=false;
+    rec.group.add(root);
+    rec.parts[key]=root;
+    if(key==='walk'){
+      rec.mixer=new THREE.AnimationMixer(root);
+      const pick=(n)=>gltf.animations.find(c=>c.name===n);
+      const wc=pick('Walking')||gltf.animations[0];
+      if(wc){rec.walkAct=rec.mixer.clipAction(wc);rec.walkAct.play();}
+      const bc=pick('Formal_Bow');
+      if(bc){rec.bowAct=rec.mixer.clipAction(bc);rec.bowAct.setLoop(THREE.LoopOnce,1);rec.bowAct.clampWhenFinished=true;}
+    }
+    if(rec.want===key)showPart(rec,key,true);
+    return root;
+  })();
+  rec.loading.set(key,p);
+  return p;
+}
+
+function showPart(rec,key,force){
+  rec.want=key;
+  if(!rec.parts[key]){ensurePart(rec,key);return;}
+  if(rec.shown===key&&!force)return;
+  for(const k in rec.parts)rec.parts[k].visible=(k===key);
+  rec.shown=key;
+  if(rec.mixer){
+    const bowing=rec.tpose===3;
+    if(bowing&&rec.bowAct){
+      rec.bowAct.reset();rec.bowAct.setEffectiveWeight(1);rec.bowAct.play();
+      if(rec.walkAct)rec.walkAct.setEffectiveWeight(0);
+    }else{
+      if(rec.bowAct)rec.bowAct.stop();
+      if(rec.walkAct){rec.walkAct.setEffectiveWeight(1);rec.walkAct.play();}
+    }
+  }
+}
+
+function setRemotePose(rec,pose){
+  rec.tpose=pose;
+  showPart(rec,pose===0?'kneel':(pose===2||pose===3)?'walk':'idle');
+}
+
+function dropRemote(id){
+  const rec=REMOTES.get(id);
+  if(!rec)return;
+  REMOTES.delete(id);
+  rec.label.remove();
+  rec.group.traverse(o=>{
+    if(!o.isMesh&&!o.isSkinnedMesh)return;
+    o.geometry&&o.geometry.dispose();
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    ms.forEach(m=>m&&m.dispose());
+  });
+  scene.remove(rec.group);
+}
+
+const _lv=new THREE.Vector3();
+function updateRemotes(dt){
+  const k=1-Math.pow(.0012,dt);
+  for(const rec of REMOTES.values()){
+    const g=rec.group;
+    g.position.x+=(rec.tx-g.position.x)*k;
+    g.position.y+=(rec.ty-g.position.y)*k;
+    g.position.z+=(rec.tz-g.position.z)*k;
+    let d=rec.tryaw-g.rotation.y;
+    while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
+    g.rotation.y+=d*Math.min(1,dt*9);
+    if(rec.mixer)rec.mixer.update(dt);
+    // 法号标签：投影到屏幕
+    const el=rec.label;
+    _lv.set(g.position.x,g.position.y+(rec.tpose===0?1.18:1.78),g.position.z);
+    const dist=camera.position.distanceTo(g.position);
+    _lv.project(camera);
+    if(_lv.z<1&&_lv.z>-1&&dist<80){
+      el.style.left=((_lv.x*.5+.5)*innerWidth).toFixed(1)+'px';
+      el.style.top=((-_lv.y*.5+.5)*innerHeight).toFixed(1)+'px';
+      el.classList.add('on');
+    }else{
+      el.classList.remove('on');
+    }
+  }
+}
+
+/* ---- 网络 ---- */
+function updateRoomBadge(){
+  if(SOLO){roomEl.textContent='离线 · 单人';return;}
+  roomEl.innerHTML='法号 <b>'+escHtml(NET.name||'—')+'</b> · 同殿 <b>'+NET.online+'</b>/'+ROOM_MAX;
+}
+function updateGateStat(){
+  gstatEl.innerHTML='此刻在殿 <b>'+NET.online+'</b> / '+ROOM_MAX+' 人';
+}
+function showGate(){
+  gateOpen=true;
+  gateEl.classList.remove('hide');
+  gformEl.style.display='block';
+  qnumEl.style.display='none';
+  gdescEl.textContent='殿内三十席，一人一席。留个法号，便可入殿。';
+  gnoteEl.textContent='同一蒲团只容一人 · 离开后形象留 20 分钟';
+  if(PRENAME&&!dharmaEl.value)dharmaEl.value=PRENAME;
+  updateGateStat();
+  setTimeout(()=>{try{dharmaEl.focus();}catch{}} ,300);
+}
+function showQueue(){
+  gateOpen=true;
+  gateEl.classList.remove('hide');
+  gformEl.style.display='none';
+  qnumEl.style.display='block';
+  qnumEl.textContent='第 '+Math.max(1,NET.qpos)+' 位';
+  gdescEl.innerHTML='殿内三十席已满，请在门外稍候<span class="dots"></span>';
+  gnoteEl.textContent='有人离席即自动入殿，不用刷新页面';
+  updateGateStat();
+}
+
+/* 首页已收过法号：不亮表单，直接把名字填好并代为入殿 */
+async function autoEnter(name){
+  gateOpen=true;
+  gateEl.classList.remove('hide');
+  gformEl.style.display='block';
+  qnumEl.style.display='none';
+  dharmaEl.value=name;
+  gdescEl.textContent='门已为你留着，正在入殿……';
+  gnoteEl.textContent='同一蒲团只容一人 · 离开后形象留 20 分钟';
+  enterBtn.disabled=true;
+  enterBtn.textContent='入殿中';
+  try{
+    await netJoin(name);
+  }catch(e){
+    enterBtn.disabled=false;
+    enterBtn.textContent='入 殿';
+    gdescEl.textContent='殿内三十席，一人一席。留个法号，便可入殿。';
+    const m=e.message||'网络异常';
+    gnoteEl.textContent='自动入殿未成（'+m+'），再点一次「入殿」即可';
+  }
+}
+
+const NETSTAT={hello:0,snap:0,join:0,leave:0,admit:0,q:0,other:0};
+function handleEvent(m){
+  NETSTAT[m.t]=(NETSTAT[m.t]||0)+1;
+  if(m.t==='hello'){
+    NET.id=m.id;NET.admitted=m.admitted;NET.online=m.online||0;NET.qpos=m.qpos||0;
+    NET.names=new Map(Object.entries(m.names||{}).map(([k,v])=>[+k,v]));
+    applySeats(m.seats);
+    if(m.lamps)applyLamps(m.lamps);
+    for(const row of (m.u||[])){
+      const [id,x,y,z,ry,pose]=row;
+      if(id===NET.id)continue;
+      if(!REMOTES.has(id))makeRemote(id,NET.names.get(id),x,y,z,ry,pose);
+    }
+    if(m.admitted)onAdmitted();else showQueue();
+  }else if(m.t==='s'){
+    NET.online=m.n||0;
+    const seen=new Set();
+    for(const row of m.u){
+      const [id,x,y,z,ry,pose,nm]=row;
+      seen.add(id);
+      if(id===NET.id)continue;
+      if(nm&&NET.names.get(id)!==nm){
+        NET.names.set(id,nm);
+        const r0=REMOTES.get(id);
+        if(r0){r0.name=nm;r0.label.textContent=nm;}
+      }
+      let rec=REMOTES.get(id);
+      if(!rec)rec=makeRemote(id,nm||NET.names.get(id),x,y,z,ry,pose);
+      rec.tx=x;rec.ty=y;rec.tz=z;rec.tryaw=ry;
+      if(rec.tpose!==pose)setRemotePose(rec,pose);
+    }
+    for(const id of [...REMOTES.keys()])if(!seen.has(id))dropRemote(id);
+    applySeats(m.s);
+    if(NET.entered)updateRoomBadge();
+    if(gateOpen&&!NET.admitted){NET.online=m.n||0;updateGateStat();}
+  }else if(m.t==='join'){
+    NET.names.set(m.id,m.name);
+    const rec=REMOTES.get(m.id);
+    if(rec){rec.name=m.name;rec.label.textContent=m.name||'道友';}
+  }else if(m.t==='leave'){
+    dropRemote(m.id);
+    NET.names.delete(m.id);
+  }else if(m.t==='admit'){
+    NET.admitted=true;
+    NET.online=m.online||NET.online;
+    onAdmitted();
+  }else if(m.t==='q'){
+    NET.qpos=m.pos||0;
+    NET.online=m.online||NET.online;
+    if(!NET.admitted)showQueue();
+  }else if(m.t==='lamps'){
+    applyLamps(m.rest);
+  }
+}
+
+function openStream(){
+  if(NET.es){try{NET.es.close();}catch{}}
+  const es=new EventSource('/api/room/stream?token='+encodeURIComponent(NET.token));
+  NET.es=es;
+  es.onmessage=(e)=>{let m;try{m=JSON.parse(e.data);}catch{return;}handleEvent(m);};
+  es.onerror=()=>{
+    if(es.readyState===2&&!SOLO&&NET.name){
+      setTimeout(()=>{if(NET.es===es)netJoin(NET.name).catch(()=>{});},3000);
+    }
+  };
+}
+
+async function netJoin(name){
+  /* 带上上次的令牌：服务端会复活同一个形象，而不是再生成一具 */
+  const prev=(NET.token||PREV_TOKEN||'');
+  const d=await api('/api/room/join',{name,prev});
+  NET.token=d.token;NET.id=d.id;NET.name=d.name;NET.admitted=d.admitted;
+  NET.online=d.online||0;NET.qpos=d.pos||0;
+  try{
+    localStorage.setItem('heqi.dharmaName',NET.name);
+    sessionStorage.setItem('heqi.token',NET.token);
+  }catch{}
+  openStream();
+  if(d.admitted)onAdmitted();else showQueue();
+}
+
+let hallTries=0;
+async function enterHall(){
+  // 入殿时挑最近的空席；抢不到就换下一席（并发入场时容易撞同一席）
+  const tried=new Set();
+  for(let n=0;n<8;n++){
+    let best=-1,bd=1e9;
+    for(let i=0;i<seats.length;i++){
+      if(tried.has(i))continue;
+      if(NET.seats[i]&&NET.seats[i]!==NET.id)continue;
+      const d=Math.hypot(seats[i][0],seats[i][1]+9);
+      if(d<bd){bd=d;best=i;}
+    }
+    if(best<0)break;
+    tried.add(best);
+    if(await claimSeat(best)){
+      const[x,z]=seats[best];
+      player.pos.set(x,groundRaw(x,z)+.15,z);
+      player.yaw=Math.PI;
+      setPose('kneel');
+      enterRpg();
+      return;
+    }
+  }
+  player.pos.set(0,groundRaw(0,-2.6),-2.6);
+  player.yaw=Math.PI;
+  setPose('idle');
+  enterRpg();
+  // 网络抖动导致一席没抢到时，稍后再试，别让人一直站着
+  if(hallTries++<2)setTimeout(()=>{
+    if(NET.admitted&&NET.mySeat==null&&player.pose!=='walk')enterHall();
+  },2200);
+}
+
+function onAdmitted(){
+  NET.admitted=true;
+  gateOpen=false;
+  gateEl.classList.add('hide');
+  updateRoomBadge();
+  if(NET.entered)return;
+  NET.entered=true;
+  // 记一笔到访，首页「功德簿」才有数；失败不影响入殿
+  if(!SOLO)fetch('/api/enter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:NET.name})}).catch(()=>{});
+  enterHall();
+  toast('入殿 · '+NET.name);
+}
+
+// 位置上报走定时器：后台标签页 rAF 被降频时也不会丢掉同步
+setInterval(()=>netTick(performance.now()),160);
+
+function netTick(now){
+  if(SOLO||!NET.admitted||!NET.token)return;
+  if(now-NET.sendAt<150)return;
+  const p=player.pos;
+  const pose=player.pose==='kneel'?0:player.pose==='walk'?2:player.pose==='bow'?3:1;
+  const L=NET.last;
+  if(Math.abs(p.x-L.x)<.02&&Math.abs(p.z-L.z)<.02&&Math.abs(player.yaw-L.ry)<.03&&pose===L.pose)return;
+  NET.sendAt=now;
+  L.x=p.x;L.z=p.z;L.ry=player.yaw;L.pose=pose;
+  fetch('/api/room/state',{
+    method:'POST',keepalive:true,headers:{'content-type':'application/json'},
+    body:JSON.stringify({token:NET.token,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),ry:+player.yaw.toFixed(2),pose}),
+  }).catch(()=>{});
+}
+
+/* ---- 功能栏折叠 ---- */
+const panelEl=document.getElementById('panel');
+const pFab=document.getElementById('pFab');
+const pClose=document.getElementById('pClose');
+function setPanel(open){
+  panelEl.classList.toggle('collapsed',!open);
+  pFab.classList.toggle('show',!open);
+  document.body.classList.toggle('panel-open',open);
+}
+pFab.addEventListener('click',()=>setPanel(true));
+pClose.addEventListener('click',()=>setPanel(false));
+/* 机位导览默认折叠在手机上，把画面让得更彻底；窄屏只留日常按钮 */
+const secView=document.getElementById('secView');
+const secViewTip=document.getElementById('secViewTip');
+const navView=document.getElementById('navView');
+function foldView(closed){
+  navView.classList.toggle('hide',closed);
+  secViewTip.textContent=closed?'展开':'收起';
+  secView.setAttribute('aria-expanded',String(!closed));
+  secView.classList.toggle('closed',closed);
+  secView.classList.toggle('active',!closed);
+}
+secView.addEventListener('click',()=>foldView(!navView.classList.contains('hide')));
+if(innerWidth<=900)foldView(true);
+/* 右侧串珠常驻：手机上不再收起，随手可点，也不再挡画面 */
+setPanel(true);
+if(innerWidth<=900){
+  /* 圆钮只容得下两个字，长标题改短（PC 保持完整文案） */
+  const rpgBtn=panelEl.querySelector('button[data-act="rpg"]');
+  if(rpgBtn)rpgBtn.textContent='漫游';
+  const innerBtn=panelEl.querySelector('button[data-view="inner"]');
+  if(innerBtn)innerBtn.textContent='殿内';
+  /* 圆内只放得下两字，"机位导览"缩成"机位" */
+  if(secView && secView.firstChild && secView.firstChild.nodeType===3)secView.firstChild.nodeValue='机位';
+}
+panelEl.addEventListener('click',e=>{
+  if(innerWidth>900)return;
+  /* 手机上选完机位只收起机位那一排，串珠本身常驻 */
+  const b=e.target.closest('button[data-view]');
+  if(b)setTimeout(()=>foldView(true),160);
+});
+
+/* ---- 触屏方向盘：把 WASD 换成手指 ---- */
+const COARSE=matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:coarse)').matches;
+if(COARSE||(navigator.maxTouchPoints>0&&innerWidth<=1100))document.body.classList.add('touch');
+/* 手机上不该再教 WASD：把面板里的按键说明换成触摸指引 */
+if(document.body.classList.contains('touch')){
+  const descEl=document.getElementById('desc');
+  if(descEl)descEl.textContent='小道士跪于三清座前，蒲团三十席铺满殿内。左下方向盘走动，中间「起」可起身；殿内东侧有铜磬，可直接点响。';
+  document.querySelectorAll('.legend').forEach(n=>{
+    if(n.textContent.indexOf('F 念珠')>=0)n.textContent='点下方「日用功课」即可念珠、调息、敲磬、听曲';
+  });
+  const st=document.getElementById('status');
+  if(st)st.textContent='拖动旋转 · 方向盘行走 · 点小道士起身';
+}
+document.querySelectorAll('#dpad [data-key]').forEach(btn=>{
+  const k=btn.dataset.key;
+  const press=e=>{
+    e.preventDefault();keys.add(k);btn.classList.add('down');
+    try{btn.setPointerCapture?.(e.pointerId);}catch(_){}
+  };
+  const release=e=>{if(e)e.preventDefault();keys.delete(k);btn.classList.remove('down');};
+  btn.addEventListener('pointerdown',press);
+  btn.addEventListener('pointerup',release);
+  btn.addEventListener('pointercancel',release);
+  btn.addEventListener('pointerleave',release);
+});
+const dpAct=document.getElementById('dpAct');
+function syncDpAct(){dpAct.textContent=player.pose==='kneel'?'起':'坐';}
+dpAct.addEventListener('click',e=>{
+  e.preventDefault();
+  if(gateOpen)return;
+  if(player.pose==='kneel')standUp();else kneelDown();
+  setTimeout(syncDpAct,60);
+});
+setInterval(syncDpAct,400);
+
+/* ---- 入口交互 ---- */
+enterBtn.addEventListener('click',async()=>{
+  const n=dharmaEl.value.replace(/\s+/g,' ').trim();
+  if(!n){dharmaEl.focus();gnoteEl.textContent='请先留一个法号';return;}
+  enterBtn.disabled=true;
+  enterBtn.textContent='入殿中';
+  try{
+    await netJoin(n);
+  }catch(e){
+    const m=e.message||'网络异常';
+    gnoteEl.textContent='入殿失败：'+m+'，请稍后再试';
+  }finally{
+    enterBtn.disabled=false;
+    enterBtn.textContent='入 殿';
+  }
+});
+dharmaEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();enterBtn.click();}});
+
+let statTimer=null;
+function startPoll(){
+  if(statTimer)return;
+  const tick=async()=>{
+    try{
+      const r=await fetch('/api/room/stat');
+      const j=await r.json();
+      if(j.code==='OK'){
+        NET.online=j.data.online||0;
+        if(gateOpen)updateGateStat();
+      }
+    }catch{/* 服务不可达时保持原值 */}
+  };
+  tick();
+  statTimer=setInterval(tick,5000);
+}
+
+addEventListener('pagehide',()=>{
+  if(SOLO||!NET.token)return;
+  try{navigator.sendBeacon('/api/room/leave',JSON.stringify({token:NET.token}));}catch{}
+});
+
+/* ================= 渲染循环 ================= */
+let t=0;
+const tipV=new THREE.Vector3();
+let frameCount=0;
+function animate(){
+  requestAnimationFrame(animate);
+  frameCount++;
+  const dt=Math.min(.05,clock.getDelta());
+  t+=dt;
+  scene.children.forEach(o=>{if(o.userData.base)o.position.y=o.userData.base+Math.sin(t+o.position.x)*.07});
+
+  if(mode==='rpg'){
+    updatePlayer(dt);
+    updateRpgCamera(dt);
+  }else{
+    controls.update();
+    updatePose();
+  }
+  mixer.update(dt);
+  updateBowPose(dt);
+  updateRemotes(dt);
+  updatePrac(dt);
+  renderPract();
+  updateCensers(dt,t);
+  updateLamps(dt);
+  updateWishAnim(dt);
+  updateLotAnim(dt);
+  updatePuffs(dt,t);
+  updateMist(dt,t);
+  yardPuff(dt);
+  updateFly(dt);
+  updateFlash(dt);
+  updateIA(dt,t);
+
+  // 跪拜提示气泡
+  if(mode==='rpg'&&player.pose==='kneel'){
+    tipV.set(player.pos.x,player.pos.y+1.34,player.pos.z).project(camera);
+    if(tipV.z<1){
+      tipEl.style.left=((tipV.x*.5+.5)*innerWidth)+'px';
+      tipEl.style.top=((-tipV.y*.5+.5)*innerHeight)+'px';
+      tipEl.classList.add('show');
+    }else tipEl.classList.remove('show');
+  }else tipEl.classList.remove('show');
+
+  renderer.render(scene,camera);
+}
+const clock=new THREE.Clock();
+
+try{
+  // 初始：切入殿内，小道士已跪在蒲团上
+  camera.position.set(.9,2.38,-1.25);
+  controls.target.set(0,2.32,-7.85);
+  controls.update();
+  cam.yaw=Math.atan2(camera.position.x-controls.target.x,camera.position.z-controls.target.z);
+  actorRoot.position.copy(player.pos);
+  actorRoot.rotation.y=player.yaw;
+  animate();
+  tally.innerHTML='构件 <b>'+meshes+'</b> 块几何<br>三清实体像 <b>3</b> 尊 · 蒲团 <b>'+seats.length+'</b> 席';
+  window.__info={meshes,seats:seats.length,statues:statueGroup.children.length};
+  window.__go=go;
+  window.__scene=scene;window.__THREE=THREE;window.__camera=camera;window.__controls=controls;
+  window.__actor=actorRoot;window.__beadRig=beadRig;window.__pract=pract;window.__renderer=renderer;
+  window.__cam=(x,y,z,tx,ty,tz)=>{mode='tour';camera.position.set(x,y,z);controls.target.set(tx,ty,tz);controls.update();return [x,y,z];};
+  window.__views=views;
+  window.__api={
+    stand:()=>{standUp();enterRpg();},
+    kneel:kneelDown,
+    bow:bowNow,
+    rpg:enterRpg,
+    go,
+    pose:()=>player.pose,
+    info:()=>({
+      pose:player.pose,mode,
+      pos:[+player.pos.x.toFixed(2),+player.pos.y.toFixed(2),+player.pos.z.toFixed(2)],
+      speed:+player.speed.toFixed(2),
+      cam:[+camera.position.x.toFixed(1),+camera.position.y.toFixed(1),+camera.position.z.toFixed(1)],
+      target:[+controls.target.x.toFixed(1),+controls.target.y.toFixed(1),+controls.target.z.toFixed(1)],
+    }),
+    setPos:(x,z)=>{player.pos.set(x,groundRaw(x,z),z);},
+    simulate:(sec,held=['w'],dt=1/60)=>{
+      for(const k of held)keys.add(k);
+      const n=Math.round(sec/dt);
+      for(let i=0;i<n;i++){updatePlayer(dt);updateRpgCamera(dt);mixer.update(dt);updateBowPose(dt);updatePrac(dt);}
+      for(const k of held)keys.delete(k);
+      renderer.render(scene,camera);
+      return window.__api.info();
+    },
+    bead:(v)=>toggleBead(v),
+    breath:(v)=>toggleBreath(v),
+    qing:(v)=>ringQing(v===undefined?1:v),
+    /* —— 本轮新增：功德箱 / 香炉 / 锦囊 / 道童 / 参拜手势 —— */
+    wallet:()=>({coin:INV.coin,pouch:INV.pouch}),
+    donate:()=>{donateMerit();return {coin:INV.coin};},
+    incense:(i=0)=>{lightIncense(CENSERS[i]);return window.__api.censer(i);},
+    censer:(i=0)=>{
+      const ce=CENSERS[i];
+      if(!ce)return null;
+      return {lit:ce.lit,t:+ce.t.toFixed(1),
+        stickY:ce.sticks.map(s=>+s.mesh.position.y.toFixed(3)),
+        ember:ce.sticks.map(s=>s.ember.visible),
+        puffs:PUFF_POOL.filter(p=>p.sp.visible).length};
+    },
+    censerTick:(sec,dt=1/60)=>{
+      const n=Math.round(sec/dt);
+      for(let i=0;i<n;i++){updateCensers(dt,0);updatePuffs(dt,0);}
+      renderer.render(scene,camera);
+      const o={n:CENSERS.length};
+      for(let i=0;i<CENSERS.length;i++)o['c'+i]=window.__api.censer(i);
+      return o;
+    },
+    pouchTake:(i=0)=>{takePouch(POUCHES[i]);return window.__api.wallet();},
+    pouches:()=>POUCHES.map(p=>({id:p.id,taken:p.taken,visible:p.group.visible})),
+    npc:()=>{openNpc();return true;},
+    npcState:()=>({
+      open:!!(npcBoxEl&&npcBoxEl.classList.contains('show')),
+      about:!!(aboutBoxEl&&aboutBoxEl.classList.contains('show')),
+      chatLines:chatLogEl?chatLogEl.childElementCount:0,
+      say:npcSayEl?npcSayEl.textContent:'',
+    }),
+    npcAsk:(k)=>{npcAsk(k);return window.__api.npcState();},
+    npcClose:()=>{closeNpc();closeAbout();},
+    ia:()=>IA_CUR?IA_CUR.id:null,
+    /* —— 二十盏灯 / 许愿箱 / 财神炉 —— */
+    lamps:()=>LAMPS.map(l=>({i:l.i,lit:l.lit,rest:Math.round(l.rest),
+      x:+l.x.toFixed(2),z:+l.z.toFixed(2),vis:l.flame.visible})),
+    lampLight:(i=0)=>{lightLamp(LAMPS[i]);return window.__api.lamps()[i];},
+    lampTick:(sec=1)=>{
+      const n=Math.round(sec*60);
+      for(let i=0;i<n;i++){updateLamps(1/60);updateWishAnim(1/60);}
+      renderer.render(scene,camera);
+      return window.__api.lamps();
+    },
+    wishOpen:()=>{openWish();return window.__api.wishState();},
+    wishState:()=>({
+      open:!!(wishBoxEl&&wishBoxEl.classList.contains('show')),
+      lid:+wishLid.rotation.x.toFixed(3),
+      scroll:wishScroll.visible,
+      msg:wishMsgEl?wishMsgEl.textContent:'',
+      field:!!wishTextEl,
+    }),
+    wishClose:()=>{closeWish();return true;},
+    wishDrop:()=>{dropWishScroll();return true;},
+    wishAnim:(sec=2)=>{
+      const n=Math.round(sec*60);
+      for(let i=0;i<n;i++)updateWishAnim(1/60);
+      renderer.render(scene,camera);
+      return window.__api.wishState();
+    },
+    /* —— 签筒 —— */
+    lotDraw:()=>{drawLot();return true;},
+    lotState:()=>({
+      open:!!(lotBoxEl&&lotBoxEl.classList.contains('show')),
+      no:lotNoEl?lotNoEl.textContent:'',
+      level:lotLevelEl?lotLevelEl.textContent:'',
+      title:lotTitleEl?lotTitleEl.textContent:'',
+      lines:lotPoemEl?lotPoemEl.childElementCount:0,
+      read:lotReadEl?lotReadEl.textContent:'',
+      again:!!(lotAgainEl&&lotAgainEl.disabled),
+      msg:lotMsgEl?lotMsgEl.textContent:'',
+      busy:LOT_BUSY,
+      saved:!!lotToday(),
+    }),
+    lotClose:()=>{closeLot();return true;},
+    lotAnim:(sec=1)=>{
+      const n=Math.round(sec*60);
+      for(let i=0;i<n;i++)updateLotAnim(1/60);
+      renderer.render(scene,camera);
+      return {rot:+lotGroup.rotation.z.toFixed(3),y:lotPop?+lotPop.position.y.toFixed(3):0};
+    },
+    lotReset:()=>{try{localStorage.removeItem(LOT_KEY);}catch{}return true;},
+    /* 探针：某点是否被实体占住（验收匾额前有无遮挡用） */
+    blockedAt:(x,y,z)=>{
+      const p=new THREE.Vector3(x,y,z);
+      const hit=[];
+      scene.traverse(o=>{
+        if(!o.isMesh||!o.visible)return;
+        if(new THREE.Box3().setFromObject(o).containsPoint(p))hit.push(o.geometry.type);
+      });
+      return hit;
+    },
+    /* 无头环境帧率极低（软件渲染），验收时手动推帧，避免读到的还是上一帧 */
+    tick:(n=1,dt=1/60)=>{
+      for(let i=0;i<n;i++){
+        updateCensers(dt,0);updatePuffs(dt,0);updateMist(dt,0);updateFly(dt);updateFlash(dt);
+        updateLamps(dt);updateWishAnim(dt);updateLotAnim(dt);
+        updateIA(dt,performance.now()/1000);
+      }
+      renderer.render(scene,camera);
+      return window.__api.ia();
+    },
+    iaList:()=>IAS.map(i=>({id:i.id,verb:i.verb,range:i.range,done:!!i.done,
+      x:+i.pos.x.toFixed(2),z:+i.pos.z.toFixed(2)})),
+    bowBlend:()=>+bowBlend.toFixed(2),
+    handTwist:(v)=>{if(v!=null)HAND_TWIST=v;return HAND_TWIST;},
+    bowBend:(v)=>{if(v!=null)BOW_BEND=v;return BOW_BEND;},
+    bowHold:(sec=6)=>{if(player.pose!=='bow')bowNow();clearTimeout(bowTimer);bowTimer=setTimeout(()=>endBow(),sec*1000);return player.pose;},
+    hands:()=>{
+      if(!BOW_BONES)return null;
+      const g=(b)=>{const v=new THREE.Vector3();b.getWorldPosition(v);return v;};
+      const l=g(BOW_BONES.lHand),r=g(BOW_BONES.rHand);
+      return {gap:+l.distanceTo(r).toFixed(3),
+        l:[+l.x.toFixed(2),+l.y.toFixed(2),+l.z.toFixed(2)],
+        r:[+r.x.toFixed(2),+r.y.toFixed(2),+r.z.toFixed(2)]};
+    },
+    meshCount:()=>meshes,
+    music:(v)=>toggleMusic(v),
+    audioEl:()=>MUSIC.el,
+    pulse:(sec,dt=1/60)=>{
+      const n=Math.round(sec/dt);
+      for(let i=0;i<n;i++){updatePrac(dt);updateRemotes(dt);}
+      renderPract();renderer.render(scene,camera);
+      return window.__api.pracInfo();
+    },
+    frame:(dt=1/60)=>{updatePrac(dt);updateRemotes(dt);renderPract();renderer.render(scene,camera);return window.__api.pracInfo();},
+    pracInfo:()=>({
+      bead:pract.bead,beadCount:pract.beadCount,
+      breath:pract.breath,breathCycle:pract.breathCycles,
+      phase:breathPhase().name,phaseLeft:breathPhase().left,
+      music:MUSIC.on,musicStep:MUSIC.step,musicAuto:MUSIC.auto,
+      track:MUSIC.i,gen:MUSIC.gen,vol:MUSIC.vol,
+      trackTime:MUSIC.el?+(MUSIC.el.currentTime||0).toFixed(2):0,
+      trackPaused:MUSIC.el?MUSIC.el.paused:true,
+      trackSrc:MUSIC.el?(MUSIC.el.currentSrc||MUSIC.el.src||'').slice(-24):'',
+      qing:pract.qingCount,
+      ctx:AU.ctx?AU.ctx.state:'none',
+      chips:practEl.querySelectorAll('.chip').length,
+    }),
+    look:(yaw)=>{cam.yaw=yaw;},
+    bowInfo:()=>({
+      t:actBow?+actBow.time.toFixed(2):null,
+      w:actBow?+actBow.getEffectiveWeight().toFixed(2):null,
+      run:actBow?actBow.isRunning():null,
+      dur:actBow?+actBow.getClip().duration.toFixed(2):null,
+      walkW:actWalk?+actWalk.getEffectiveWeight().toFixed(2):null,
+    }),
+    advance:(sec,dt=1/60)=>{
+      const n=Math.round(sec/dt);
+      for(let i=0;i<n;i++){mixer.update(dt);updateBowPose(dt);updatePose();}
+      renderer.render(scene,camera);
+      return window.__api.bowInfo();
+    },
+    statueBounds:()=>statueGroup.children.map(c=>{
+      const b=new THREE.Box3().setFromObject(c);
+      return [b.min.y,b.max.y,b.min.x,b.max.x,b.min.z,b.max.z].map(n=>+n.toFixed(2));
+    }),
+  };
+  window.__net={
+    solo:SOLO,
+    join:(n)=>netJoin(n),
+    info:()=>({id:NET.id,token:NET.token,name:NET.name,admitted:NET.admitted,online:NET.online,
+      qpos:NET.qpos,mySeat:NET.mySeat,entered:NET.entered,
+      seats:NET.seats.map(v=>v==null?null:v),
+      remotes:[...REMOTES.keys()]}),
+    remotes:()=>[...REMOTES.entries()].map(([id,r])=>({id,name:r.name,pose:r.tpose,
+      pos:[+r.group.position.x.toFixed(2),+r.group.position.y.toFixed(2),+r.group.position.z.toFixed(2)],
+      tpos:[+r.tx.toFixed(2),+r.ty.toFixed(2),+r.tz.toFixed(2)],
+      label:r.label.textContent,labelOn:r.label.classList.contains('on')})),
+    seat:(i)=>netSeat(i),
+    leave:()=>{try{navigator.sendBeacon('/api/room/leave',JSON.stringify({token:NET.token}));}catch(_){return 0;}return 1;},
+    esState:()=>({ready:NET.es?NET.es.readyState:-1,token:NET.token.slice(0,8),id:NET.id,url:NET.es?NET.es.url:''}),
+    stats:()=>({...NETSTAT,frames:frameCount,online:NET.online,names:NET.names.size,remotes:REMOTES.size,lbl:labelBox.children.length}),
+    setName:(n)=>{NET.name=n;updateRoomBadge();},
+  };
+  if(SOLO){
+    roomEl.textContent='离线 · 单人';
+    gateEl.classList.add('hide');
+    gateOpen=false;
+  }else{
+    startPoll();
+    if(QNAME)autoEnter(QNAME);else showGate();
+  }
+  // 收尾：进度补满再淡出，避免「卡在 87% 就没了」的观感
+  clearInterval(progTimer);
+  loadBarEl.style.right='0%';loadPctEl.textContent='100%';loadStep('殿门已开 · 择席入座');
+  setTimeout(()=>loading.classList.add('done'),420);
+}catch(err){
+  loading.querySelector('div').innerHTML='建筑场景加载失败<small>请刷新页面，或更换 Chrome / Edge 浏览器</small>';
+  console.error(err);
+}
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# 依赖与运行时产物
+node_modules/
+dist/
+*.log
+
+# 数据与口令：绝不入库
+data.db
+data.db-wal
+data.db-shm
+data.json
+admin.token
+.env
+data-export/
+_visit/
+
+# 预压缩副本由打包脚本生成
+*.br
+*.gz
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

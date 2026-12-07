@@ -1,0 +1,14 @@
+{
+  "name": "heqi-courtyard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "和气小院 · 线上道场 — 3D 道场互动站点（静态 + 轻后端，零依赖）",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

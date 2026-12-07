@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-11-14T07:45:51.729Z",
+  "unit": "meter",
+  "convention": {
+    "scale": "身高/像高统一 1.903（约 1.9 米），无需再缩放",
+    "anchor": "脚底/底座位于 y = 0，水平居中于原点",
+    "facing": "+Z（面向屏幕外），需要转向时整体绕 Y 轴旋转",
+    "textures": "内嵌 JPEG，baseColor + metallicRoughness + normal，已按 1024/2048 降采样",
+    "colorSpace": "baseColor 需按 sRGB 解析（three.js: texture.colorSpace = SRGBColorSpace）",
+    "skinnedNote": "daozhang-walk 的 Box3.setFromObject 受绑定姿态影响不可靠，实际高度以骨骼/蒙皮计算为准，文件已烘焙到 1.903"
+  },
+  "assets": [
+    {
+      "id": "statue-center",
+      "file": "statue-center.glb",
+      "cnName": "中间主神像",
+      "role": "statue",
+      "source": "modl/神像/中间神像带贴图.glb",
+      "note": "正殿神坛主尊，蓝袍金身配金背光",
+      "sizeMB": 7.6,
+      "triangles": 184920,
+      "vertices": 123081,
+      "textures": 3,
+      "materials": [
+        null
+      ],
+      "animations": [],
+      "skins": 0,
+      "skinned": false
+    },
+    {
+      "id": "statue-left",
+      "file": "statue-left.glb",
+      "cnName": "左侧神像",
+      "role": "statue",
+      "source": "modl/神像/左侧神像.glb",
+      "note": "正殿神坛左尊，白袍金身坐像（此版内嵌贴图）",
+      "sizeMB": 8.1,
+      "triangles": 192813,
+      "vertices": 130633,
+      "textures": 3,
+      "materials": [
+        null
+      ],
+      "animations": [],
+      "skins": 0,
+      "skinned": false
+    },
+    {
+      "id": "statue-right",
+      "file": "statue-right.glb",
+      "cnName": "右侧神像",
+      "role": "statue",
+      "source": "modl/神像/右侧神像带贴图.glb",
+      "note": "正殿神坛右尊，红袍坐像",
+      "sizeMB": 6.77,
+      "triangles": 152217,
+      "vertices": 101196,
+      "textures": 3,
+      "materials": [
+        null
+      ],
+      "animations": [],
+      "skins": 0,
+      "skinned": false
+    },
+    {
+      "id": "daozhang-idle",
+      "file": "daozhang-idle.glb",
+      "cnName": "小道士·站立",
+      "role": "actor",
+      "source": "modl/小道士/小道士站立不动带贴图.glb",
+      "note": "静态站姿，可作殿前值守/引导",
+      "sizeMB": 1.8,
+      "triangles": 56786,
+      "vertices": 45014,
+      "textures": 3,
+      "materials": [
+        null
+      ],
+      "animations": [],
+      "skins": 0,
+      "skinned": false
+    },
+    {
+      "id": "daozhang-kneel",
+      "file": "daozhang-kneel.glb",
+      "cnName": "小道士·跪拜",
+      "role": "actor",
+      "source": "modl/小道士/小道士跪姿带贴图.glb",
+      "note": "跪坐朝拜姿势，可置于蒲团上",
+      "sizeMB": 1.92,
+      "triangles": 60711,
+      "vertices": 49115,
+      "textures": 3,
+      "materials": [
+        null
+      ],
+      "animations": [],
+      "skins": 0,
+      "skinned": false
+    },
+    {
+      "id": "daozhang-walk",
+      "file": "daozhang-walk.glb",
+      "cnName": "小道士·行走（骨骼）",
+      "role": "actor",
+      "source": "modl/小道士/小道士走路带骨骼动作和贴图.glb",
+      "note": "24 骨骼 Mixamo 绑定，含 Running / Walking / Formal_Bow 三段动画",
+      "sizeMB": 1.75,
+      "triangles": 10157,
+      "vertices": 16401,
+      "textures": 3,
+      "materials": [
+        "BakedMaterial"
+      ],
+      "animations": [
+        "Running",
+        "Walking",
+        "Formal_Bow"
+      ],
+      "skins": 1,
+      "skinned": true
+    }
+  ]
+}

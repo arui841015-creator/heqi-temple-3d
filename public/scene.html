@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和气小院 · 道场</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23150d07'/%3E%3Cpath d='M10 43h44M16 43V27h32v16M12 27L32 12l20 15' fill='none' stroke='%23c9a25e' stroke-width='5'/%3E%3C/svg%3E">
+<style>
+  :root{ --gold:#c9a25e; --ink:#e8dcc6; --ink-dim:#b9a888; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#150d07;
+    font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+
+  .hud-top{
+    position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;
+    align-items:flex-start;padding:14px 22px;pointer-events:none;
+    background:linear-gradient(180deg, rgba(21,13,7,.75), transparent);
+  }
+  .hud-brand{color:var(--gold);letter-spacing:5px;font-size:16px}
+  .hud-brand small{display:block;font-size:10.5px;letter-spacing:3px;color:var(--ink-dim);margin-top:2px}
+  .hud-right{text-align:right;font-size:12.5px;color:var(--ink-dim);letter-spacing:2px;line-height:1.9}
+  .hud-right b{color:var(--gold);font-weight:500}
+  .hud-back{pointer-events:auto;color:var(--ink-dim);text-decoration:none;font-size:12px;letter-spacing:2px}
+  .hud-back:hover{color:var(--gold)}
+
+  .environment-status{
+    position:fixed;left:22px;bottom:24px;z-index:5;display:flex;align-items:center;gap:9px;
+    padding:8px 12px;color:var(--ink-dim);font-size:11px;letter-spacing:2px;
+    background:rgba(30,20,11,.62);border:1px solid rgba(201,162,94,.24);border-radius:4px;
+    text-shadow:0 1px 5px #000;pointer-events:none;backdrop-filter:blur(4px)
+  }
+  .environment-status b{color:var(--gold);font-weight:500}
+  .environment-status small{font-size:10px;color:#8f8065;letter-spacing:1px}
+
+  #hint{
+    position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:5;
+    color:var(--ink-dim);font-size:13.5px;letter-spacing:3px;text-align:center;
+    text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none;transition:opacity .5s;
+  }
+  #hint b{color:var(--gold);font-weight:500}
+
+  .toolbar{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;
+    display:flex;gap:10px;align-items:flex-end;padding:12px 16px;border-radius:6px;
+    background:rgba(30,20,11,.82);border:1px solid rgba(201,162,94,.3);backdrop-filter:blur(6px);
+  }
+  .tb{
+    position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;
+    width:64px;padding:10px 0 7px;border:1px solid transparent;border-radius:4px;
+    background:transparent;color:var(--ink-dim);cursor:pointer;font-family:inherit;
+    transition:all .25s;user-select:none;
+  }
+  .tb svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .tb span{font-size:11.5px;letter-spacing:2px}
+  .tb:hover:not(:disabled){color:var(--gold);border-color:rgba(201,162,94,.35)}
+  .tb:disabled{opacity:.32;cursor:not-allowed}
+  .tb.on{color:var(--gold);border-color:var(--gold);background:rgba(201,162,94,.10)}
+  .tb .tip{
+    position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:8px;
+    white-space:nowrap;font-size:11px;color:var(--ink);background:rgba(20,13,8,.92);
+    border:1px solid rgba(201,162,94,.3);padding:5px 10px;border-radius:3px;
+    opacity:0;pointer-events:none;transition:opacity .25s;letter-spacing:1px;
+  }
+  .tb:hover .tip{opacity:1}
+
+  .chant-panel{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:6;display:none;
+    background:rgba(30,20,11,.92);border:1px solid rgba(201,162,94,.4);border-radius:5px;
+    padding:14px 18px;width:min(420px,92vw);color:var(--ink-dim);font-size:13px;letter-spacing:2px;
+  }
+  .chant-panel.show{display:block}
+  .chant-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .chant-opt{
+    flex:1;padding:9px 6px;text-align:center;border:1px solid rgba(201,162,94,.35);border-radius:3px;
+    background:transparent;color:var(--ink-dim);cursor:pointer;font-family:inherit;font-size:13px;letter-spacing:2px;
+  }
+  .chant-opt.sel{color:var(--gold);border-color:var(--gold);background:rgba(201,162,94,.1)}
+  .chant-panel input[type=range]{flex:1;accent-color:#c9a25e}
+  .chant-panel .note{font-size:11px;color:#7d6b50;margin-top:4px}
+
+  .breath{
+    position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;
+    text-align:center;color:var(--ink);opacity:0;transition:opacity .8s;
+  }
+  .breath.show{opacity:.92}
+  .breath .ring{
+    width:120px;height:120px;margin:0 auto 18px;border-radius:50%;
+    border:1.5px solid rgba(201,162,94,.55);transition:transform 4s ease-in-out;
+    box-shadow:0 0 40px rgba(201,162,94,.18) inset;
+  }
+  .breath .word{font-size:19px;letter-spacing:8px;color:var(--gold)}
+
+  .counter{
+    position:fixed;right:22px;bottom:24px;z-index:5;text-align:right;color:var(--ink-dim);
+    font-size:12.5px;letter-spacing:2px;line-height:2;text-shadow:0 1px 5px #000;
+  }
+  .counter b{color:var(--gold);font-size:17px;font-weight:500;margin-left:6px}
+
+  #loading{
+    position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#150d07;color:var(--ink-dim);letter-spacing:6px;font-size:15px;transition:opacity .8s;
+  }
+  #loading.done{opacity:0;pointer-events:none}
+  #loading .lantern{width:40px;height:56px;border:1.5px solid rgba(201,162,94,.6);border-radius:45%/38%;
+    margin-bottom:26px;position:relative;animation:sway 2.8s ease-in-out infinite alternate;transform-origin:top center}
+  #loading .lantern::before{content:'';position:absolute;top:-14px;left:50%;width:1px;height:14px;background:rgba(201,162,94,.6)}
+  #loading .lantern::after{content:'';position:absolute;bottom:-10px;left:50%;width:5px;height:12px;margin-left:-2.5px;
+    background:linear-gradient(#f5b352, #b3541e);filter:blur(1px);animation:fl 1.4s ease-in-out infinite alternate}
+  @keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+  @keyframes fl{from{opacity:.6;transform:scaleY(.85)}to{opacity:1;transform:scaleY(1.1)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="loading">
+  <div class="lantern"></div>
+  <div>正在步入小院 …</div>
+</div>
+
+<div class="hud-top">
+  <div>
+    <div class="hud-brand">和气小院 · 道场<small>静坐于此，与众人同守一份安宁</small></div>
+  </div>
+  <div class="hud-right">
+    <div>法号 <b id="hud-name">访客</b></div>
+    <div>同院共修 <b id="hud-online">—</b> 人</div>
+    <a class="hud-back" href="index.html">← 回到小院门口</a>
+  </div>
+</div>
+
+<div id="hint">点按 <b>空蒲团</b> 即可落座 · 拖动环视 · 滚轮远近</div>
+<div class="environment-status" aria-live="polite">
+  <span id="environment-icon">☼</span>
+  <b id="environment-name">清晨</b>
+  <small id="environment-detail">自动随北京时间变化</small>
+</div>
+
+<div class="breath" id="breath">
+  <div class="ring" id="breath-ring"></div>
+  <div class="word" id="breath-word">吸气</div>
+</div>
+
+<div class="chant-panel" id="chant-panel">
+  <div class="chant-row">
+    <button class="chant-opt sel" data-track="zaoke">龙虎山正一早晚课</button>
+    <button class="chant-opt" data-track="jinguangzhou">金光咒</button>
+  </div>
+  <div class="chant-row">
+    <span style="flex:none">音量</span>
+    <input type="range" id="chant-vol" min="0" max="100" value="45">
+  </div>
+  <div class="note">音为场中常响，众人同闻，互不打扰。起身离席即止。</div>
+</div>
+
+<div class="toolbar" id="toolbar">
+  <button class="tb" id="btn-chant" disabled>
+    <span class="tip">诵经音频 · 播放/暂停</span>
+    <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+    <span>诵经</span>
+  </button>
+  <button class="tb" id="btn-breath" disabled>
+    <span class="tip">静坐调息 · 开/关</span>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4c-3 2.5-3 13.5 0 16M12 4c3 2.5 3 13.5 0 16"/></svg>
+    <span>调息</span>
+  </button>
+  <button class="tb" id="btn-kowtow" disabled>
+    <span class="tip">叩拜静心 · 一拜</span>
+    <svg viewBox="0 0 24 24"><path d="M6 20c1-5 3-8 6-8s5 3 6 8"/><circle cx="12" cy="8" r="3"/></svg>
+    <span>叩拜</span>
+  </button>
+  <button class="tb" id="btn-muyu" disabled>
+    <span class="tip">轻敲木鱼 · 一声</span>
+    <svg viewBox="0 0 24 24"><path d="M5 15c0-5 3.5-8 7-8s7 3 7 8"/><circle cx="12" cy="7" r="1.2"/><path d="M4 18h16"/></svg>
+    <span>木鱼</span>
+  </button>
+  <button class="tb" id="btn-beads" disabled>
+    <span class="tip">捻珠收心 · 点按屏幕亦可</span>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="6.5" r="1.4"/><circle cx="17" cy="9.3" r="1.4"/><circle cx="17" cy="14.7" r="1.4"/><circle cx="12" cy="17.5" r="1.4"/><circle cx="7" cy="14.7" r="1.4"/><circle cx="7" cy="9.3" r="1.4"/></svg>
+    <span>捻珠</span>
+  </button>
+  <button class="tb" id="btn-stand">
+    <span class="tip">起身离席</span>
+    <svg viewBox="0 0 24 24"><path d="M12 20V9M12 9l-4 4M12 9l4 4"/><circle cx="12" cy="4.5" r="1.8"/></svg>
+    <span>起身</span>
+  </button>
+</div>
+
+<div class="counter">
+  <div>本次静坐 <b id="c-sit">0</b> 次</div>
+  <div>叩拜 <b id="c-kowtow">0</b> 拜</div>
+  <div>捻珠 <b id="c-beads">0</b> 遍</div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- 加载遮罩：异常时给出提示，避免永远卡在「正在步入小院」 ---------- */
+const loadingEl = document.getElementById('loading');
+window.addEventListener('error', function(){
+  if(loadingEl && !loadingEl.classList.contains('done')){
+    loadingEl.innerHTML = '<div style="letter-spacing:2px;line-height:2;text-align:center">'
+      + '场景加载失败<br><span style="font-size:13px;opacity:.7">请刷新页面，或改用 Chrome / Edge 等支持 WebGL 的浏览器</span></div>';
+  }
+});
+
+/* ---------- 跳转保留访问凭证（sharecode），避免「链接不完整」 ---------- */
+(function(){
+  const back = document.querySelector('.hud-back');
+  if(back && location.search) back.href = 'index.html' + location.search;
+})();
+
+/* ---------- 身份 ---------- */
+let cultivatorId = null, dharmaName = '访客';
+try{
+  cultivatorId = localStorage.getItem('heqi.cultivatorId');
+  dharmaName = localStorage.getItem('heqi.dharmaName') || '访客';
+}catch(e){}
+if(!cultivatorId){ location.href = 'index.html' + location.search; }
+document.getElementById('hud-name').textContent = dharmaName;
+
+/* ---------- 基础场景 ---------- */
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0805);
+scene.fog = new THREE.Fog(0x0d0805, 22, 58);
+
+/* ---------- 环境系统：按北京时间自动切换时段，并叠加云雾/雨效 ---------- */
+const environmentNameEl = document.getElementById('environment-name');
+const environmentIconEl = document.getElementById('environment-icon');
+const environmentDetailEl = document.getElementById('environment-detail');
+const environmentFx = {
+  current: null,
+  target: null,
+  cloudGroup: new THREE.Group(),
+  mistGroup: new THREE.Group(),
+  rainGroup: new THREE.Group(),
+  rainPositions: null,
+  rainSpeed: 17,
+};
+scene.add(environmentFx.cloudGroup, environmentFx.mistGroup, environmentFx.rainGroup);
+
+const cloudMaterial = new THREE.MeshBasicMaterial({
+  color:0xe6edf0, transparent:true, opacity:.35, depthWrite:false,
+});
+for(const spec of [
+  [-18,18,-38,1.7], [-5,21,-45,2.4], [12,17,-42,1.9], [25,24,-34,2.2],
+  [-26,25,-12,1.8], [28,19,4,1.6], [-8,24,10,1.5]
+]){
+  const group = new THREE.Group();
+  const [x,y,z,s] = spec;
+  for(const part of [[0,0,0,1.35],[1.35,.1,.2,1.05],[-1.25,.05,.18,1.08],[.35,.45,.1,1.15]]){
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(part[3],16,10), cloudMaterial);
+    puff.position.set(part[0],part[1],part[2]); puff.scale.set(1.5,.48,.8); group.add(puff);
+  }
+  group.position.set(x,y,z); group.scale.setScalar(s); group.userData.baseX=x; group.userData.baseY=y;
+  environmentFx.cloudGroup.add(group);
+}
+const mistMaterial = new THREE.MeshBasicMaterial({ color:0xe3ece9, transparent:true, opacity:.0, depthWrite:false });
+for(const spec of [[-10,.75,3,1.8],[3,.55,-2,2.2],[14,.9,7,1.6],[-18,.65,-8,2.1]]){
+  const mist = new THREE.Mesh(new THREE.SphereGeometry(2.3,18,10), mistMaterial);
+  mist.position.set(spec[0],spec[1],spec[2]); mist.scale.set(2.8,.22,1.05); mist.userData.baseY=spec[1];
+  environmentFx.mistGroup.add(mist);
+}
+const rainCount = 300;
+const rainPositions = new Float32Array(rainCount * 6);
+for(let i=0;i<rainCount;i++){
+  const x = (Math.random()-.5) * 42, y = Math.random()*23 + 1, z = (Math.random()-.5) * 42;
+  const j = i*6;
+  rainPositions[j]=x; rainPositions[j+1]=y; rainPositions[j+2]=z;
+  rainPositions[j+3]=x+.18; rainPositions[j+4]=y-1.25; rainPositions[j+5]=z+.08;
+}
+environmentFx.rainPositions = rainPositions;
+const rainGeometry = new THREE.BufferGeometry();
+rainGeometry.setAttribute('position', new THREE.BufferAttribute(rainPositions,3));
+const rainMaterial = new THREE.LineBasicMaterial({ color:0xb8d4df, transparent:true, opacity:0, depthWrite:false });
+environmentFx.rainGroup.add(new THREE.LineSegments(rainGeometry, rainMaterial));
+
+function dayWeather(){
+  const override = new URLSearchParams(location.search).get('env');
+  if(['clear','mist','rain'].includes(override)) return override;
+  const now = new Date();
+  const dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  return ['clear','mist','clear','rain','clear','mist','clear'][Math.abs(dayIndex)%7];
+}
+function timeBand(hour){
+  const override = new URLSearchParams(location.search).get('period');
+  if(['morning','day','evening','night'].includes(override)) return override;
+  if(hour >= 5 && hour < 9) return 'morning';
+  if(hour >= 9 && hour < 17) return 'day';
+  if(hour >= 17 && hour < 20) return 'evening';
+  return 'night';
+}
+const environmentPresets = {
+  morning:{label:'清晨', icon:'☼', detail:'晨光入院', background:0x9db9c7, fog:0x92aeb8, near:19, far:58, ambient:0x71877f, ambientIntensity:.85, sun:0xffd6a6, sunIntensity:1.05, exposure:1.08},
+  day:{label:'白昼', icon:'☀', detail:'天光澄明', background:0xb8ced0, fog:0xa9c1c1, near:22, far:64, ambient:0x8fa59e, ambientIntensity:1.08, sun:0xfff0d0, sunIntensity:1.65, exposure:1.12},
+  evening:{label:'傍晚', icon:'◒', detail:'暮色渐合', background:0x625c70, fog:0x6c6570, near:18, far:55, ambient:0x716276, ambientIntensity:.82, sun:0xffad80, sunIntensity:1.1, exposure:1.0},
+  night:{label:'夜间', icon:'☾', detail:'月色守院', background:0x111a25, fog:0x18232e, near:16, far:48, ambient:0x526276, ambientIntensity:.55, sun:0x9cb7da, sunIntensity:.32, exposure:.88},
+};
+function setEnvironment(force=false){
+  const now = new Date();
+  const hour = now.getHours() + now.getMinutes()/60;
+  const band = timeBand(hour);
+  const weather = dayWeather();
+  const preset = environmentPresets[band];
+  const key = band + ':' + weather;
+  if(!force && environmentFx.target?.key === key) return;
+  environmentFx.target = {
+    key, band, weather, preset,
+    background:new THREE.Color(preset.background), fog:new THREE.Color(preset.fog),
+    near:preset.near, far:preset.far,
+    ambient:preset.ambientIntensity, sun:preset.sunIntensity,
+    exposure:preset.exposure,
+    mist:weather==='mist' ? .78 : weather==='rain' ? .28 : .05,
+    rain:weather==='rain' ? .78 : 0,
+  };
+  environmentFx.current ||= {
+    key, band, weather, preset, background:scene.background.clone(), fog:scene.fog.color.clone(),
+    near:scene.fog.near, far:scene.fog.far, ambient:preset.ambientIntensity,
+    sun:preset.sunIntensity, exposure:renderer.toneMappingExposure, mist:0, rain:0,
+  };
+  environmentNameEl.textContent = preset.label + (weather==='rain' ? ' · 雨' : weather==='mist' ? ' · 云雾' : '');
+  environmentIconEl.textContent = weather==='rain' ? '♧' : weather==='mist' ? '≋' : preset.icon;
+  environmentDetailEl.textContent = weather==='rain' ? '雨声未启用 · 雨幕已开' : weather==='mist' ? '山雾轻笼 · 自动变化' : preset.detail + ' · 自动随北京时间变化';
+}
+setEnvironment(true);
+setInterval(()=>setEnvironment(), 60000);
+
+const camera = new THREE.PerspectiveCamera(52, innerWidth/innerHeight, .1, 200);
+camera.position.set(0, 6.5, 17);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.2, -4);
+controls.enableDamping = true;
+controls.dampingFactor = .06;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 4; controls.maxDistance = 30;
+controls.enablePan = false;
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ---------- 材质 ---------- */
+const M = {
+  floor: new THREE.MeshStandardMaterial({ color:0x4a3421, roughness:.9 }),
+  floorDark: new THREE.MeshStandardMaterial({ color:0x33230f, roughness:.95 }),
+  woodRed: new THREE.MeshStandardMaterial({ color:0x5a2318, roughness:.75 }),
+  woodDark: new THREE.MeshStandardMaterial({ color:0x3a2817, roughness:.8 }),
+  woodBeam: new THREE.MeshStandardMaterial({ color:0x45261a, roughness:.7 }),
+  gold: new THREE.MeshStandardMaterial({ color:0xc9a25e, roughness:.35, metalness:.75 }),
+  goldDim: new THREE.MeshStandardMaterial({ color:0x8a6f42, roughness:.5, metalness:.5 }),
+  statue: new THREE.MeshStandardMaterial({ color:0xd8c8a4, roughness:.65 }),
+  robe: new THREE.MeshStandardMaterial({ color:0x7a5a30, roughness:.8 }),
+  robeRed: new THREE.MeshStandardMaterial({ color:0x6e2f1e, roughness:.8 }),
+  cushion: new THREE.MeshStandardMaterial({ color:0x5a3d22, roughness:.95 }),
+  candle: new THREE.MeshStandardMaterial({ color:0xf0e0c0, roughness:.6, emissive:0xffaa44, emissiveIntensity:.35 }),
+  flame: new THREE.MeshBasicMaterial({ color:0xffc966 }),
+  bead: new THREE.MeshStandardMaterial({ color:0x6e2f1e, roughness:.4 }),
+};
+
+/* ---------- 大殿结构 ---------- */
+const HALL = { w:34, d:26, h:9 };
+function box(w,h,d,mat,x,y,z,parent=scene){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+function cyl(rt,rb,h,mat,x,y,z,parent=scene,seg=14){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg), mat);
+  m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+
+// 地面
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(HALL.w, HALL.d), M.floor);
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+{
+  const grid = new THREE.GridHelper(HALL.w, 17, 0x2b1d12, 0x2b1d12);
+  grid.material.opacity = .35; grid.material.transparent = true;
+  grid.position.y = .005; scene.add(grid);
+}
+
+// 高台（供奉区）
+box(HALL.w-6, .7, 7, M.floorDark, 0, .35, -8.5);
+box(HALL.w-7, .5, 5.6, M.woodRed, 0, .95, -8.5);
+
+// 金柱
+for(const z of [-10.5, 9.5]){
+  for(const x of [-14, -8.4, 8.4, 14]){
+    cyl(.42,.5,HALL.h, M.woodRed, x, HALL.h/2, z);
+    cyl(.62,.7,.5, M.woodDark, x, .25, z);
+    cyl(.46,.46,.25, M.goldDim, x, HALL.h-.3, z);
+  }
+}
+// 横梁
+box(HALL.w, .8, .8, M.woodBeam, 0, HALL.h-.4, -10.5);
+box(HALL.w, .8, .8, M.woodBeam, 0, HALL.h-.4, 9.5);
+box(HALL.w, .7, .7, M.woodBeam, 0, HALL.h-1.5, 0);
+for(const z of [-10.5, 9.5]) for(const x of [-14,-8.4,8.4,14]) box(1.4,.4,1.4, M.woodBeam, x, HALL.h-.9, z);
+
+// 屋顶
+{
+  const roof = new THREE.Mesh(
+    new THREE.CylinderGeometry(HALL.w*.62, HALL.w*.62, HALL.d+4, 3, 1, true,
+      Math.PI*0.11, Math.PI*0.78),
+    new THREE.MeshStandardMaterial({ color:0x241407, roughness:.95, side:THREE.DoubleSide })
+  );
+  roof.rotation.z = Math.PI/2; roof.rotation.y = Math.PI/2;
+  roof.position.set(0, HALL.h + 1.2, 0);
+  roof.scale.y = .55; roof.receiveShadow = true; scene.add(roof);
+  box(1.2, .7, HALL.d+2, M.woodBeam, 0, HALL.h+1.4, 0);
+}
+
+// 侧壁与背墙
+box(.6, HALL.h, HALL.d, M.woodDark, -HALL.w/2, HALL.h/2, 0);
+box(.6, HALL.h, HALL.d, M.woodDark,  HALL.w/2, HALL.h/2, 0);
+box(HALL.w, HALL.h, .6, M.woodDark, 0, HALL.h/2, -HALL.d/2);
+box(.1, .5, HALL.d-2, M.goldDim, -HALL.w/2+.35, 4.5, 0);
+box(.1, .5, HALL.d-2, M.goldDim,  HALL.w/2-.35, 4.5, 0);
+
+/* ---------- 三清主神像 ---------- */
+function deityFigure(scale, robeMat){
+  const g = new THREE.Group();
+  cyl(scale*1.15, scale*1.35, scale*.45, M.goldDim, 0, scale*.22, 0, g, 20);
+  cyl(scale*.62, scale*.95, scale*1.7, robeMat, 0, scale*1.2, 0, g, 16);
+  const shoulders = new THREE.Mesh(new THREE.SphereGeometry(scale*.66, 16, 12, 0, Math.PI*2, 0, Math.PI/2), robeMat);
+  shoulders.position.y = scale*2.05; shoulders.scale.y = .75; shoulders.castShadow = true; g.add(shoulders);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(scale*.42, 18, 14), M.statue);
+  head.position.y = scale*2.55; head.castShadow = true; g.add(head);
+  cyl(scale*.18, scale*.22, scale*.3, M.gold, 0, scale*2.95, 0, g, 10);
+  const hands = new THREE.Mesh(new THREE.SphereGeometry(scale*.2, 10, 8), M.statue);
+  hands.position.set(0, scale*1.35, scale*.5); hands.scale.set(1.4,.7,1); g.add(hands);
+  return g;
+}
+function threePurities(){
+  const names = [
+    { x:-4.6, robe:M.robeRed, s:1.0 },
+    { x: 0,   robe:M.robe,    s:1.25 },
+    { x: 4.6, robe:M.robeRed, s:1.0 },
+  ];
+  for(const n of names){
+    const d = deityFigure(n.s, n.robe);
+    d.position.set(n.x, 1.2, -8.5);
+    scene.add(d);
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(n.s*1.6, 24),
+      new THREE.MeshBasicMaterial({ color:0x3a2a10, transparent:true, opacity:.9 }));
+    halo.position.set(n.x, 4.1, -11.2); scene.add(halo);
+    const halo2 = new THREE.Mesh(new THREE.RingGeometry(n.s*1.62, n.s*1.85, 24),
+      new THREE.MeshBasicMaterial({ color:0xc9a25e, transparent:true, opacity:.35 }));
+    halo2.position.copy(halo.position); scene.add(halo2);
+  }
+  box(9, .18, 1.6, M.woodDark, 0, 1.65, -5.6);
+  box(.3,1.5,1.4, M.woodDark, -4.2,.85,-5.6); box(.3,1.5,1.4, M.woodDark, 4.2,.85,-5.6);
+  cyl(.28,.34,.5, M.goldDim, -3.2, 2.0, -5.6);
+  cyl(.28,.34,.5, M.goldDim,  3.2, 2.0, -5.6);
+  cyl(.5,.62,.7, M.goldDim, 0, 2.1, -5.6);
+  for(let i=-2;i<=2;i++) cyl(.02,.02,1.0, new THREE.MeshBasicMaterial({color:0x994422}), i*.12, 2.9, -5.6, scene, 6);
+}
+threePurities();
+
+/* ---------- 侧壁神仙造像 ---------- */
+function sideStatues(){
+  const spots = [];
+  for(const z of [-4.5, 0, 4.5]) { spots.push([-15.5, z, Math.PI/2]); spots.push([15.5, z, -Math.PI/2]); }
+  spots.push([0, -12.2, 0]); spots.push([-8, -12.2, 0]); spots.push([8, -12.2, 0]);
+  let i = 0;
+  for(const [x,z,ry] of spots){
+    const s = .62 + (i%3)*.08;
+    const d = deityFigure(s, i%2 ? M.robe : M.robeRed);
+    d.position.set(x, .05, z); d.rotation.y = ry;
+    scene.add(d);
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(s*1.5, 20),
+      new THREE.MeshBasicMaterial({ color:0x2b1e0c }));
+    halo.position.set(x, 2.6, z);
+    halo.lookAt(x + Math.sin(ry)*3, 2.6, z + Math.cos(ry)*3);
+    scene.add(halo);
+    i++;
+  }
+}
+sideStatues();
+
+/* ---------- 烛光 ---------- */
+const flames = [];
+function candlePair(x, z){
+  cyl(.09,.11,.9, M.candle, x, 2.2, z);
+  const f = new THREE.Mesh(new THREE.ConeGeometry(.07,.26,8), M.flame.clone());
+  f.position.set(x, 2.8, z); scene.add(f);
+  const l = new THREE.PointLight(0xffa040, 14, 13, 2);
+  l.position.set(x, 2.95, z); scene.add(l);
+  flames.push({ mesh:f, light:l, base:l.intensity, seed:Math.random()*100 });
+}
+candlePair(-3.2, -5.0); candlePair(3.2, -5.0);
+candlePair(-12, -3); candlePair(12, -3);
+candlePair(-12, 5); candlePair(12, 5);
+candlePair(-6, 8.4); candlePair(6, 8.4);
+
+const environmentAmbient = new THREE.HemisphereLight(0x7e8b86, 0x24170f, .9);
+scene.add(environmentAmbient);
+const moon = new THREE.DirectionalLight(0x8a7a5a, .28);
+moon.position.set(6, 20, 10); scene.add(moon);
+const altarLight = new THREE.PointLight(0xffd090, 26, 20, 2);
+altarLight.position.set(0, 5.5, -8); scene.add(altarLight);
+{
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8),
+    new THREE.MeshBasicMaterial({ color:0xffd890, transparent:true, opacity:.85 }));
+  glow.position.set(0, 4.6, -8); scene.add(glow);
+  flames.push({ mesh:null, light:null, glow, seed:7 });
+}
+
+/* ---------- 蒲团席位 ---------- */
+const ROWS = 5, COLS = 8;
+const SEAT_GAP_X = 1.7, SEAT_GAP_Z = 1.9;
+const seats = [];
+function makeCushion(mat){
+  const g = new THREE.Group();
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.18,20), mat);
+  c.position.y = .09; c.castShadow = true; c.receiveShadow = true; g.add(c);
+  return g;
+}
+function buildSeats(){
+  const zStart = 4.6;
+  for(let r=0;r<ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      const x = (c - (COLS-1)/2) * SEAT_GAP_X + (r%2 ? SEAT_GAP_X/2 : 0);
+      const z = zStart - r * SEAT_GAP_Z;
+      const cushion = makeCushion(M.cushion);
+      cushion.position.set(x, 0, z);
+      scene.add(cushion);
+      seats.push({ group:cushion, pos:new THREE.Vector3(x,0,z), occupant:null });
+    }
+  }
+  const far = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(.55,.62,.18,10), M.cushion, 120);
+  const m4 = new THREE.Matrix4(); let idx = 0;
+  for(let r=0;r<8;r++) for(let c=0;c<15;c++){
+    const x = (c-7)*1.7 + (r%2?.85:0);
+    const z = -0.6 - r*1.9;
+    if(Math.abs(x) < 7.6 && z > -4.8 && z < 0) continue;
+    m4.setPosition(x, .09, z);
+    far.setMatrixAt(idx++, m4);
+  }
+  far.count = idx; far.receiveShadow = true; scene.add(far);
+}
+buildSeats();
+
+/* ---------- 人物 ---------- */
+function makePerson({ robe=0x8a6f42, skin=0xd8b890 } = {}){
+  const g = new THREE.Group();
+  const rm = new THREE.MeshStandardMaterial({ color:robe, roughness:.85 });
+  const sm = new THREE.MeshStandardMaterial({ color:skin, roughness:.7 });
+  const skirt = cyl(.34,.5,.85, rm, 0,.42,0, g, 12);
+  const torso = cyl(.24,.34,.62, rm, 0,1.1,0, g, 10);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.2,12,10), sm);
+  head.position.y = 1.58; head.castShadow = true; g.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(.21,12,10,0,Math.PI*2,0,Math.PI*.5),
+    new THREE.MeshStandardMaterial({ color:0x1a120a, roughness:.9 }));
+  hair.position.y = 1.6; g.add(hair);
+  const bun = new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),
+    new THREE.MeshStandardMaterial({ color:0x1a120a }));
+  bun.position.set(0,1.82,-.03); g.add(bun);
+  const armGeo = THREE.CapsuleGeometry
+    ? new THREE.CapsuleGeometry(.06,.42,4,8)
+    : new THREE.CylinderGeometry(.06,.06,.5,8);
+  const armL = new THREE.Mesh(armGeo, rm);
+  armL.position.set(.28,1.12,0); armL.rotation.z = .35; g.add(armL);
+  const armR = armL.clone(); armR.position.x = -.28; armR.rotation.z = -.35; g.add(armR);
+  g.userData = { skirt, torso, head, hair, bun, armL, armR, sitting:false, bowT:0 };
+  return g;
+}
+
+const player = makePerson({ robe:0x9a7a48 });
+player.position.set(0, 0, 11);
+player.rotation.y = Math.PI;
+scene.add(player);
+
+const NPC_ROBES = [0x6e5636, 0x5a6e46, 0x6e4a3a, 0x4e5e6e, 0x7a5a30, 0x5e4a5e];
+const npcs = [];
+{
+  const shuffled = seats.slice().sort(()=>Math.random()-.5).slice(0, 26);
+  for(const s of shuffled){
+    const p = makePerson({ robe: NPC_ROBES[Math.floor(Math.random()*NPC_ROBES.length)] });
+    p.position.copy(s.pos);
+    p.rotation.y = Math.PI;
+    scene.add(p);
+    setPersonSitting(p, true);
+    s.occupant = p;
+    npcs.push({ person:p, phase:Math.random()*Math.PI*2, breathT:Math.random()*4 });
+  }
+}
+
+function setPersonSitting(p, sitting){
+  const u = p.userData;
+  u.sitting = sitting;
+  if(sitting){
+    p.position.y = .18;
+    u.torso.position.y = .78; u.torso.scale.y = .8;
+    u.head.position.y = 1.12;
+    u.armL.position.set(.3,.86,.12); u.armL.rotation.set(-1.15,0,.5);
+    u.armR.position.set(-.3,.86,.12); u.armR.rotation.set(-1.15,0,-.5);
+  } else {
+    p.position.y = 0;
+    u.torso.position.y = 1.1; u.torso.scale.y = 1;
+    u.head.position.y = 1.58;
+    u.armL.position.set(.28,1.12,0); u.armL.rotation.set(0,0,.35);
+    u.armR.position.set(-.28,1.12,0); u.armR.rotation.set(0,0,-.35);
+  }
+}
+function personBreathe(p, t, amp=1){
+  const u = p.userData;
+  u.torso.scale.z = 1 + Math.sin(t)*0.035*amp;
+  u.head.position.y += Math.sin(t)*0.004*amp;
+}
+
+/* ---------- 捻珠 ---------- */
+const beadsGroup = new THREE.Group();
+{
+  for(let i=0;i<12;i++){
+    const b = new THREE.Mesh(new THREE.SphereGeometry(.055,10,8), M.bead);
+    const a = i/12 * Math.PI*2;
+    b.position.set(Math.cos(a)*.34, Math.sin(a)*.34, 0);
+    beadsGroup.add(b);
+  }
+  const parentBead = new THREE.Mesh(new THREE.SphereGeometry(.075,10,8), M.goldDim);
+  parentBead.position.set(0,.34,0); beadsGroup.add(parentBead);
+  beadsGroup.position.set(player.position.x, .9, player.position.z - .8);
+  beadsGroup.rotation.x = Math.PI/2 - .35;
+  beadsGroup.visible = false;
+  scene.add(beadsGroup);
+}
+let beadsSpin = 0;
+const beadsHome = beadsGroup.position.clone();
+
+/* ---------- 木鱼 ---------- */
+const muyu = new THREE.Mesh(new THREE.SphereGeometry(.24,14,10,0,Math.PI*2,0,Math.PI/2),
+  new THREE.MeshStandardMaterial({ color:0x4a2e14, roughness:.5 }));
+muyu.rotation.x = Math.PI; muyu.scale.y = .8;
+muyu.position.set(player.position.x + .7, .25, player.position.z - .5);
+muyu.visible = false; scene.add(muyu);
+let muyuDip = 0;
+
+/* ---------- 状态 ---------- */
+const state = {
+  seated:false,
+  walking:null,
+  breathOn:false,
+  chanting:false,
+  counts:{ sit:0, kowtow:0, beads:0 },
+  lastSend: 0,
+  mySeat: null,
+};
+
+/* ---------- 音频 ---------- */
+const AC = window.AudioContext || window.webkitAudioContext;
+let ac = null;
+let chantNodes = null, chantGain = null;
+function ensureAC(){
+  if(!ac){ ac = new AC(); }
+  if(ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function startChant(){
+  ensureAC();
+  if(chantNodes) return;
+  chantGain = ac.createGain();
+  chantGain.gain.value = (document.getElementById('chant-vol').value/100) * .5;
+  const conv = ac.createBiquadFilter(); conv.type = 'lowpass'; conv.frequency.value = 520;
+  chantGain.connect(conv); conv.connect(ac.destination);
+
+  const oscs = [];
+  const track = document.querySelector('.chant-opt.sel').dataset.track;
+  const freqs = track === 'jinguangzhou' ? [98, 147, 196.5, 262] : [110, 165, 220.5, 277];
+  freqs.forEach((f,i) => {
+    const o = ac.createOscillator(); o.type = i===0 ? 'sine' : 'triangle';
+    o.frequency.value = f;
+    const g = ac.createGain(); g.gain.value = i===0 ? .32 : .07/i;
+    const lfo = ac.createOscillator(); lfo.frequency.value = .12 + i*.045;
+    const lg = ac.createGain(); lg.gain.value = i===0 ? .1 : .03;
+    lfo.connect(lg); lg.connect(g.gain);
+    o.connect(g); g.connect(chantGain);
+    o.start(); lfo.start();
+    oscs.push(o, lfo);
+  });
+  const bellTimer = setInterval(()=>{ if(state.chanting) strikeBell(.25); }, 22000);
+  chantNodes = { oscs, bellTimer };
+}
+function stopChant(){
+  if(!chantNodes) return;
+  clearInterval(chantNodes.bellTimer);
+  for(const o of chantNodes.oscs){ try{ o.stop(); }catch(e){} }
+  try{ chantGain.disconnect(); }catch(e){}
+  chantNodes = null;
+}
+function strikeBell(vol=.5){
+  ensureAC();
+  const o = ac.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(880, ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(520, ac.currentTime + 1.2);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(vol*.4, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + 1.6);
+  o.connect(g); g.connect(ac.destination);
+  o.start(); o.stop(ac.currentTime + 1.7);
+}
+function knockWood(){
+  ensureAC();
+  const o = ac.createOscillator(); o.type = 'square';
+  o.frequency.setValueAtTime(340, ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(180, ac.currentTime + .07);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(.32, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + .12);
+  const f = ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900;
+  o.connect(f); f.connect(g); g.connect(ac.destination);
+  o.start(); o.stop(ac.currentTime + .14);
+  muyuDip = 1;
+}
+
+/* ---------- 落座 / 起身 ---------- */
+const hint = document.getElementById('hint');
+const breathEl = document.getElementById('breath');
+const breathRing = document.getElementById('breath-ring');
+const breathWord = document.getElementById('breath-word');
+
+function lockInteractions(locked){
+  for(const id of ['btn-chant','btn-breath','btn-kowtow','btn-muyu','btn-beads'])
+    document.getElementById(id).disabled = locked;
+}
+function sitDown(seat){
+  state.seated = true;
+  state.counts.sit++;
+  state.chanting = false;
+  state.breathOn = false;
+  seat.occupant = player;
+  seat.group.visible = false;
+  state.mySeat = seat;
+  setPersonSitting(player, true);
+  beadsGroup.visible = true; muyu.visible = true;
+  beadsGroup.position.copy(seat.pos).add(new THREE.Vector3(0,.9,-.8));
+  beadsHome.copy(beadsGroup.position);
+  muyu.position.set(seat.pos.x + .7, .25, seat.pos.z - .4);
+  lockInteractions(false);
+  hint.innerHTML = '已落座。<b>诵经 / 调息 / 叩拜 / 木鱼 / 捻珠</b>，点按即行。';
+  document.getElementById('btn-stand').style.display = '';
+  document.getElementById('c-sit').textContent = state.counts.sit;
+  strikeBell(.35);
+  queueSend('sit', 1);
+  state.sitStart = Date.now();
+  state.camTarget = new THREE.Vector3(seat.pos.x, 2.4, seat.pos.z - 2.5);
+}
+function standUp(){
+  state.seated = false;
+  stopChant(); state.chanting = false;
+  document.getElementById('btn-chant').classList.remove('on');
+  document.getElementById('chant-panel').classList.remove('show');
+  breathEl.classList.remove('show'); state.breathOn = false;
+  document.getElementById('btn-breath').classList.remove('on');
+  beadsSpin = 0; beadsGroup.rotation.z = 0;
+  beadsGroup.visible = false; muyu.visible = false;
+  if(state.mySeat){ state.mySeat.group.visible = true; state.mySeat.occupant = null; state.mySeat = null; }
+  setPersonSitting(player, false);
+  lockInteractions(true);
+  hint.innerHTML = '点按 <b>空蒲团</b> 即可落座 · 拖动环视 · 滚轮远近';
+  state.camTarget = null;
+  if(state.counts.sit > 0 || state.counts.kowtow > 0 || state.counts.beads > 0){
+    queueSend('session_end', 1, true);
+  }
+}
+
+/* ---------- 点击 ---------- */
+const ray = new THREE.Raycaster();
+const clickPos = new THREE.Vector2();
+let downXY = null;
+renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if(!downXY) return;
+  const dx = e.clientX-downXY[0], dy = e.clientY-downXY[1];
+  downXY = null;
+  if(Math.hypot(dx,dy) > 6) return;
+  if(state.seated){ twirlBeads(); return; }
+  clickPos.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(clickPos, camera);
+  const meshes = seats.filter(s=>!s.occupant).map(s=>s.group.children[0]);
+  const hit = ray.intersectObjects(meshes, false)[0];
+  if(hit){
+    const seat = seats.find(s=>s.group.children[0] === hit.object);
+    if(seat) walkTo(seat);
+  }
+});
+function walkTo(seat){
+  if(state.walking) return;
+  state.walking = { from:player.position.clone(), to:seat.pos.clone(), t:0, seat };
+  hint.innerHTML = '走向席位 …';
+}
+
+/* ---------- 捻珠 ---------- */
+function twirlBeads(){
+  if(!state.seated) return;
+  beadsSpin += Math.PI/2;
+  state.counts.beads++;
+  document.getElementById('c-beads').textContent = state.counts.beads;
+  ensureAC();
+  const o = ac.createOscillator(); o.type='sine'; o.frequency.value = 1400 + Math.random()*300;
+  const g = ac.createGain(); g.gain.setValueAtTime(.06, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + .09);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .1);
+  if(Date.now() - state.lastSend > 4000) queueSend('beads', 1);
+}
+document.getElementById('btn-beads').addEventListener('click', twirlBeads);
+
+/* ---------- 诵经 ---------- */
+const btnChant = document.getElementById('btn-chant');
+const chantPanel = document.getElementById('chant-panel');
+btnChant.addEventListener('click', () => {
+  if(!state.seated) return;
+  if(state.chanting){
+    stopChant(); state.chanting = false;
+    btnChant.classList.remove('on'); chantPanel.classList.remove('show');
+  } else {
+    startChant(); state.chanting = true;
+    btnChant.classList.add('on'); chantPanel.classList.add('show');
+  }
+});
+chantPanel.querySelectorAll('.chant-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    chantPanel.querySelectorAll('.chant-opt').forEach(b=>b.classList.remove('sel'));
+    btn.classList.add('sel');
+    if(chantNodes){ stopChant(); startChant(); }
+    strikeBell(.3);
+  });
+});
+document.getElementById('chant-vol').addEventListener('input', e => {
+  if(chantGain) chantGain.gain.value = (e.target.value/100) * .5;
+});
+
+/* ---------- 调息 ---------- */
+let breathTimer = null, breathPhase = 0;
+document.getElementById('btn-breath').addEventListener('click', function(){
+  if(!state.seated) return;
+  state.breathOn = !state.breathOn;
+  this.classList.toggle('on', state.breathOn);
+  breathEl.classList.toggle('show', state.breathOn);
+  if(state.breathOn){
+    breathPhase = 0;
+    breathTimer = setInterval(()=>{
+      breathPhase = 1 - breathPhase;
+      breathWord.textContent = breathPhase ? '呼气' : '吸气';
+      breathRing.style.transform = breathPhase ? 'scale(1.35)' : 'scale(.75)';
+    }, 4000);
+    breathRing.style.transform = 'scale(.75)';
+    breathWord.textContent = '吸气';
+  } else {
+    clearInterval(breathTimer); breathTimer = null;
+  }
+});
+
+/* ---------- 叩拜 ---------- */
+document.getElementById('btn-kowtow').addEventListener('click', () => {
+  if(!state.seated || state.bowing) return;
+  state.bowing = true;
+  state.counts.kowtow++;
+  document.getElementById('c-kowtow').textContent = state.counts.kowtow;
+  strikeBell(.5);
+  queueSend('kowtow', 1);
+});
+
+/* ---------- 木鱼 ---------- */
+document.getElementById('btn-muyu').addEventListener('click', () => {
+  if(!state.seated) return;
+  knockWood();
+  state.counts.muyu = (state.counts.muyu||0) + 1;
+});
+
+/* ---------- 起身 ---------- */
+document.getElementById('btn-stand').addEventListener('click', () => {
+  if(!state.seated) return;
+  const p = player.position.clone(); p.z += 1.2;
+  player.position.copy(p);
+  standUp();
+});
+
+/* ---------- 后端上报 ---------- */
+function queueSend(action, n, end=false){
+  const body = {
+    cultivator_id: cultivatorId,
+    action, count: n,
+    minutes: end ? Math.max(1, Math.round((Date.now() - (state.sitStart||Date.now()))/60000)) : 0,
+  };
+  fetch('/api/practice', {
+    method:'POST', credentials:'same-origin',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  }).catch(()=>{});
+  state.lastSend = Date.now();
+}
+function heartbeat(){
+  fetch('/api/heartbeat', {
+    method:'POST', credentials:'same-origin',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ cultivator_id: cultivatorId })
+  }).then(r=>r.ok ? r.json() : null).then(j=>{
+    if(j && j.data && typeof j.data.online === 'number'){
+      document.getElementById('hud-online').textContent = j.data.online;
+    }
+  }).catch(()=>{});
+}
+heartbeat(); setInterval(heartbeat, 20000);
+
+/* ---------- 渲染循环 ---------- */
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .05);
+  const t = clock.elapsedTime;
+
+  /* 环境状态使用指数缓动，保证时段/天气切换不闪屏。 */
+  if(environmentFx.target && environmentFx.current){
+    const e = environmentFx.current, target = environmentFx.target, k = Math.min(1, dt * .9);
+    e.background.lerp(target.background, k); scene.background.copy(e.background);
+    e.fog ||= scene.fog.color.clone(); e.fog.lerp(target.fog, k); scene.fog.color.copy(e.fog);
+    e.near += (target.near - e.near) * k; e.far += (target.far - e.far) * k;
+    scene.fog.near = e.near; scene.fog.far = e.far;
+    e.ambient += (target.ambient - e.ambient) * k; environmentAmbient.intensity = e.ambient;
+    e.sun += (target.sun - e.sun) * k; moon.intensity = e.sun;
+    renderer.toneMappingExposure += (target.exposure - renderer.toneMappingExposure) * k;
+    e.mist += (target.mist - e.mist) * k; e.rain += (target.rain - e.rain) * k;
+    mistMaterial.opacity = e.mist * .25;
+    rainMaterial.opacity = e.rain * .62;
+    environmentFx.rainGroup.visible = e.rain > .01;
+    environmentFx.mistGroup.visible = e.mist > .01;
+    environmentFx.cloudGroup.visible = true;
+    for(const cloud of environmentFx.cloudGroup.children){
+      cloud.position.x = cloud.userData.baseX + Math.sin(t*.018 + cloud.userData.baseY)*1.8;
+      cloud.position.y = cloud.userData.baseY + Math.sin(t*.03 + cloud.userData.baseX)*.16;
+    }
+    for(const mist of environmentFx.mistGroup.children){
+      mist.position.x += Math.sin(t*.16 + mist.position.z)*dt*.08;
+      mist.position.y = mist.userData.baseY + Math.sin(t*.28 + mist.position.x)*.08;
+    }
+    if(e.rain > .01){
+      for(let i=0;i<rainCount;i++){
+        const j=i*6;
+        rainPositions[j+1] -= environmentFx.rainSpeed * dt;
+        rainPositions[j+4] -= environmentFx.rainSpeed * dt;
+        if(rainPositions[j+1] < 1){
+          const x=(Math.random()-.5)*42, y=23+Math.random()*3, z=(Math.random()-.5)*42;
+          rainPositions[j]=x; rainPositions[j+1]=y; rainPositions[j+2]=z;
+          rainPositions[j+3]=x+.18; rainPositions[j+4]=y-1.25; rainPositions[j+5]=z+.08;
+        }
+      }
+      rainGeometry.attributes.position.needsUpdate = true;
+    }
+  }
+
+  for(const f of flames){
+    const fl = .78 + .22 * Math.sin(t*9 + f.seed) * Math.sin(t*5.3 + f.seed*2)
+             + .1 * Math.sin(t*23 + f.seed*3);
+    if(f.light) f.light.intensity = f.base * fl;
+    if(f.mesh) f.mesh.scale.setScalar(.85 + .3*fl);
+    if(f.glow) f.glow.material.opacity = .6 + .35*fl;
+  }
+
+  for(const n of npcs){ n.breathT += dt; personBreathe(n.person, n.breathT*1.4 + n.phase, .7); }
+
+  if(state.walking){
+    const w = state.walking;
+    w.t += dt / 1.4;
+    if(w.t >= 1){
+      player.position.copy(w.to);
+      state.walking = null;
+      sitDown(w.seat);
+    } else {
+      player.position.lerpVectors(w.from, w.to, w.t);
+      player.position.y = Math.abs(Math.sin(w.t*Math.PI*4))*.06;
+    }
+  }
+
+  if(state.seated && !state.bowing) personBreathe(player, t*1.4, 1);
+
+  if(state.bowing){
+    player.userData.bowT = (player.userData.bowT || 0) + dt;
+    const bt = player.userData.bowT;
+    const k = bt < 1 ? bt : Math.max(0, 2 - bt);
+    player.rotation.x = -k * 1.15;
+    player.position.y = (state.seated ? .18 : 0) - k * .1;
+    if(bt >= 2){ player.userData.bowT = 0; state.bowing = false; player.rotation.x = 0; }
+  }
+
+  if(beadsGroup.visible){
+    beadsGroup.rotation.z += (beadsSpin - beadsGroup.rotation.z) * Math.min(1, dt*6);
+    if(Math.abs(beadsSpin - beadsGroup.rotation.z) < .01) beadsSpin = beadsGroup.rotation.z;
+  }
+  if(muyuDip > 0){
+    muyuDip = Math.max(0, muyuDip - dt*5);
+    muyu.position.y = .25 + muyuDip*.06;
+  }
+
+  if(state.camTarget && state.seated){
+    controls.target.lerp(new THREE.Vector3(state.camTarget.x, 1.6, state.camTarget.z), dt*1.5);
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('pagehide', () => { stopChant(); });
+lockInteractions(true);
+document.getElementById('btn-stand').style.display = 'none';
+
+renderer.domElement.addEventListener('pointerdown', function once(){
+  ensureAC(); strikeBell(.35);
+  renderer.domElement.removeEventListener('pointerdown', once);
+});
+
+/* ---------- 首帧渲染完成后淡出加载遮罩 ---------- */
+function dismissLoading(){
+  const el = document.getElementById('loading');
+  if(!el || el.classList.contains('done')) return;
+  el.classList.add('done');
+  setTimeout(function(){ if(el && el.parentNode) el.parentNode.removeChild(el); }, 900);
+}
+requestAnimationFrame(function(){ requestAnimationFrame(dismissLoading); });
+setTimeout(dismissLoading, 2500); // 兜底：即使首帧回调被节流也要能进院
+</script>
+</body>
+</html>
