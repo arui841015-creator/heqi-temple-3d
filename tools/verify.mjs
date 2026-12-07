@@ -17,16 +17,25 @@ const major = Number(process.versions.node.split('.')[0]);
 say(major >= 22, `Node 版本 ${process.versions.node}（需 >= 22 才用 SQLite）`, major >= 22 ? '' : '请升级 Node');
 
 /* 静态资源 */
-for (const f of ['server.mjs', 'package.json', 'admin.token',
+for (const f of ['server.mjs', 'package.json',
   'public/index.html', 'public/taoist-temple-courtyard.html', 'public/admin.html',
   'public/vendor/three/three.module.js', 'public/assets/actors/tex', 'public/assets/music']) {
   say(fs.existsSync(path.join(ROOT, f)), `存在 ${f}`);
 }
 
-/* 数据库 */
+/* 口令文件不进版本库，有或没有都算正常 */
+if (fs.existsSync(path.join(ROOT, 'admin.token'))) {
+  console.log('  OK   admin.token 存在');
+} else if (process.env.ADMIN_TOKEN) {
+  console.log('  OK   口令取自环境变量 ADMIN_TOKEN');
+} else {
+  console.log('  --  未设置口令：将使用兜底值 heqi2026，公网部署前务必改掉');
+}
+
+/* 数据库：全新站点没有 data.db 是正常的，首次启动会自动建库 */
 const dbPath = path.join(ROOT, 'data.db');
 if (!fs.existsSync(dbPath)) {
-  say(false, 'data.db 存在');
+  console.log('  --  data.db 不存在：全新站点，首次 node server.mjs 会自动建库');
 } else {
   const { DatabaseSync } = await import('node:sqlite');
   const db = new DatabaseSync(dbPath, { readOnly: true });
