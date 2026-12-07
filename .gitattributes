@@ -1,0 +1,14 @@
+# 文本统一 LF，避免 Windows 检出后脚本/配置带 CRLF
+* text=auto eol=lf
+
+# 二进制素材：不做文本转换与行尾处理
+*.glb   binary
+*.jpg   binary
+*.webp  binary
+*.png   binary
+*.mp3   binary
+*.ico   binary
+
+# 生成产物不参与差异比较
+*.br    binary
+*.gz    binary
